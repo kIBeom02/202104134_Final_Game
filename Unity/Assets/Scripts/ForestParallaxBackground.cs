@@ -45,6 +45,8 @@ namespace GodOfPickaxe
             _layers = layers;
         }
 
+        private const float TileWorldWidth = 13.92f;
+
         private void LateUpdate()
         {
             if (_cameraTransform == null || _layers == null)
@@ -63,7 +65,17 @@ namespace GodOfPickaxe
                 }
 
                 Vector3 pos = layer.position;
-                pos.x = _layers[i].BaseX + camX * _layers[i].ParallaxFactor;
+                if (layer.childCount == 0)
+                {
+                    pos.x = camX;
+                }
+                else
+                {
+                    float rawX = _layers[i].BaseX + camX * _layers[i].ParallaxFactor;
+                    float offsetFromCam = rawX - camX;
+                    float wrappedOffset = Mathf.Repeat(offsetFromCam + TileWorldWidth * 0.5f, TileWorldWidth) - TileWorldWidth * 0.5f;
+                    pos.x = camX + wrappedOffset;
+                }
                 layer.position = pos;
             }
         }

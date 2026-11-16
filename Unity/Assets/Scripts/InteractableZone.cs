@@ -14,7 +14,7 @@ namespace GodOfPickaxe
         [SerializeField] private ZoneType _zoneType = ZoneType.Blacksmith;
         [SerializeField] private string _speakerName = "대장장이";
         [SerializeField] private string _dialogueText = "어서 오게! 마음에 드는 무기를 골라 보게나!";
-        [SerializeField] private string _promptMessage = "[D] 대장장이 대화 / 무기 상점";
+        [SerializeField] private string _promptMessage = "[F] 대장장이 대화 / 무기 상점";
         [SerializeField] private Sprite _dialoguePortrait;
 
         public ZoneType Type => _zoneType;
