@@ -74,6 +74,18 @@ namespace GodOfPickaxe
     [RequireComponent(typeof(BoxCollider2D))]
     public class PlayerController : MonoBehaviour
     {
+        private struct PendingMeleeHit
+        {
+            public bool Active;
+            public float DelayRemaining;
+            public float SwordReach;
+            public int Damage;
+            public float Hitstop;
+            public float ShakeAmplitude;
+            public float ShakeDuration;
+            public bool ShakeVerticalOnly;
+        }
+
         [Header("Movement Settings")]
         [SerializeField] private float _moveSpeed = 6.0f;
         [SerializeField] private float _dashSpeed = 10.5f;
@@ -174,6 +186,28 @@ namespace GodOfPickaxe
         private int _currentAnimStateHash;
         private float _lastAnimatorRunSpeed = -1f;
 
+        // Sakurai #116 (Quick Retry on Death) & BK_death leftover pixel cleanup
+        private const float DeathAnimDissolveTime = 0.52f;
+        private const float DeathTotalRespawnDelay = 1.35f;
+        private float _deathElapsedTimer;
+
+        // Sakurai #036, #077 (Attack Startup -> Impact Frame Synchronization)
+        private readonly PendingMeleeHit[] _pendingHits = new PendingMeleeHit[3];
+
+        // Sakurai #003, #047 (Hitstop + Attacker Micro-vibration), #103 (Camera Shake), #221 (Contrast Flash)
+        private float _hitstopTimer;
+        private float _hitstopDuration;
+        private Vector3 _visualRootBaseLocalPos;
+        private Color _spriteBaseColor = Color.white;
+        private float _playerFlashTimer;
+        private float _cameraLogicalX;
+        private float _cameraBaseY;
+        private bool _cameraPositionInitialized;
+        private float _cameraShakeTimer;
+        private float _cameraShakeDuration;
+        private float _cameraShakeAmplitude;
+        private bool _cameraShakeVerticalOnly;
+
         private InteractableZone _currentZone;
         private SwampZone _currentSwampZone;
         private readonly Collider2D[] _hitBuffer = new Collider2D[16];
@@ -222,6 +256,7 @@ namespace GodOfPickaxe
         public ZoneType ActiveShopType => _activeShopType;
         public int Gold => _gold;
         public int CurrentHp => _currentHp;
+        public bool IsDead => _currentHp <= 0;
         public int CurrentAttackPower => _currentAttackPower;
         public string CurrentWeaponName => _currentWeaponName;
         public int CurrentComboIndex => _comboIndex;
@@ -239,6 +274,7 @@ namespace GodOfPickaxe
         public float CurrentSwampJumpMultiplier => IsInSwamp ? _currentSwampZone.JumpForceMultiplier : 1f;
         public float SpeedBuffRemaining => _speedBuffRemaining;
         public float DefenseBuffRemaining => _defenseBuffRemaining;
+        public bool IsInHitstop => _hitstopTimer > 0f;
 
         public int GetPotionCount(int index)
         {
@@ -259,6 +295,9 @@ namespace GodOfPickaxe
             if (_cameraTransform != null)
             {
                 _mainCamera = _cameraTransform.GetComponent<Camera>();
+                _cameraLogicalX = _cameraTransform.position.x;
+                _cameraBaseY = _cameraTransform.position.y;
+                _cameraPositionInitialized = true;
             }
             if (_mainCamera == null)
             {
@@ -272,6 +311,7 @@ namespace GodOfPickaxe
 
             if (_visualRoot != null)
             {
+                _visualRootBaseLocalPos = _visualRoot.localPosition;
                 if (_animator == null)
                 {
                     _animator = _visualRoot.GetComponentInChildren<Animator>();
@@ -280,6 +320,10 @@ namespace GodOfPickaxe
                 {
                     _spriteRenderer = _visualRoot.GetComponentInChildren<SpriteRenderer>();
                 }
+            }
+            if (_spriteRenderer != null)
+            {
+                _spriteBaseColor = _spriteRenderer.color;
             }
 
             _activePortrait = _blacksmithDialoguePortrait;
@@ -329,6 +373,8 @@ namespace GodOfPickaxe
             {
                 return;
             }
+            ClearPendingHits();
+            ClearHitstopState();
             _horizontalInput = 0f;
             _isDashing = false;
             _dashRollTimer = 0f;
@@ -346,6 +392,9 @@ namespace GodOfPickaxe
 
         public void TeleportTo(Vector2 position)
         {
+            ClearPendingHits();
+            ClearHitstopState();
+            _cameraShakeTimer = 0f;
             _rigidbody.linearVelocity = Vector2.zero;
             _rigidbody.position = position;
             transform.position = new Vector3(position.x, position.y, transform.position.z);
@@ -355,11 +404,17 @@ namespace GodOfPickaxe
             if (_visualRoot != null)
             {
                 _visualRoot.localScale = new Vector3(_rigBaseScale, _rigBaseScale, 1f);
+                _visualRoot.localPosition = _visualRootBaseLocalPos;
             }
             if (_cameraTransform != null)
             {
-                Vector3 camPos = _cameraTransform.position;
-                _cameraTransform.position = new Vector3(Mathf.Clamp(position.x, _cameraMinX, _cameraMaxX), camPos.y, camPos.z);
+                if (!_cameraPositionInitialized)
+                {
+                    _cameraBaseY = _cameraTransform.position.y;
+                    _cameraPositionInitialized = true;
+                }
+                _cameraLogicalX = Mathf.Clamp(position.x, _cameraMinX, _cameraMaxX);
+                _cameraTransform.position = new Vector3(_cameraLogicalX, _cameraBaseY, _cameraTransform.position.z);
             }
         }
 
@@ -372,19 +427,266 @@ namespace GodOfPickaxe
             Transform cameraTransform)
         {
             _visualRoot = visualRoot;
+            if (_visualRoot != null)
+            {
+                _visualRootBaseLocalPos = _visualRoot.localPosition;
+            }
             _animator = animator;
             _spriteRenderer = spriteRenderer;
+            if (_spriteRenderer != null)
+            {
+                _spriteBaseColor = _spriteRenderer.color;
+            }
             _rigBaseScale = rigBaseScale > 0f ? rigBaseScale : 1.0f;
             _topFiveWeapons = topFiveWeapons;
             _cameraTransform = cameraTransform;
+            if (_cameraTransform != null)
+            {
+                _cameraLogicalX = _cameraTransform.position.x;
+                _cameraBaseY = _cameraTransform.position.y;
+                _cameraPositionInitialized = true;
+            }
 
             InitOwnedWeapons();
             RefreshHudStrings();
         }
 
+        private void ClearPendingHits()
+        {
+            for (int i = 0; i < _pendingHits.Length; i++)
+            {
+                _pendingHits[i].Active = false;
+            }
+        }
+
+        private void SchedulePendingHit(
+            float delaySeconds,
+            float swordReach,
+            int damage,
+            float hitstop,
+            float shakeAmp,
+            float shakeDur,
+            bool shakeVerticalOnly)
+        {
+            for (int i = 0; i < _pendingHits.Length; i++)
+            {
+                if (!_pendingHits[i].Active)
+                {
+                    _pendingHits[i] = new PendingMeleeHit
+                    {
+                        Active = true,
+                        DelayRemaining = Mathf.Max(0f, delaySeconds),
+                        SwordReach = swordReach,
+                        Damage = damage,
+                        Hitstop = hitstop,
+                        ShakeAmplitude = shakeAmp,
+                        ShakeDuration = shakeDur,
+                        ShakeVerticalOnly = shakeVerticalOnly
+                    };
+                    return;
+                }
+            }
+        }
+
+        private void UpdatePendingHits(float dt)
+        {
+            if (_hitstopTimer > 0f || IsDead)
+            {
+                return;
+            }
+
+            for (int i = 0; i < _pendingHits.Length; i++)
+            {
+                if (!_pendingHits[i].Active)
+                {
+                    continue;
+                }
+
+                _pendingHits[i].DelayRemaining -= dt;
+                if (_pendingHits[i].DelayRemaining <= 0f)
+                {
+                    PendingMeleeHit hit = _pendingHits[i];
+                    _pendingHits[i].Active = false;
+                    PerformMeleeHitbox(
+                        hit.SwordReach,
+                        hit.Damage,
+                        hit.Hitstop,
+                        hit.ShakeAmplitude,
+                        hit.ShakeDuration,
+                        hit.ShakeVerticalOnly);
+                }
+            }
+        }
+
+        public void TriggerHitstop(float duration)
+        {
+            if (duration <= 0f)
+            {
+                return;
+            }
+            if (duration > _hitstopTimer)
+            {
+                _hitstopTimer = duration;
+                _hitstopDuration = duration;
+            }
+            if (_animator != null)
+            {
+                // Sakurai #047: 攻撃側もごく微量だけ動かし続けると斬る手応えが出る
+                _animator.speed = 0.04f;
+            }
+        }
+
+        public void TriggerCameraShake(float amplitude, float duration, bool verticalOnly = false)
+        {
+            if (amplitude <= 0f || duration <= 0f)
+            {
+                return;
+            }
+            if (_cameraShakeTimer <= 0f || amplitude >= _cameraShakeAmplitude)
+            {
+                _cameraShakeAmplitude = amplitude;
+                _cameraShakeDuration = duration;
+                _cameraShakeTimer = duration;
+                _cameraShakeVerticalOnly = verticalOnly;
+            }
+        }
+
+        private void ClearHitstopState()
+        {
+            _hitstopTimer = 0f;
+            _hitstopDuration = 0f;
+            if (_animator != null)
+            {
+                _animator.speed = 1f;
+            }
+            if (_visualRoot != null)
+            {
+                _visualRoot.localPosition = _visualRootBaseLocalPos;
+            }
+        }
+
+        private void UpdateHitstopAndFlash(float dt)
+        {
+            if (_playerFlashTimer > 0f && _spriteRenderer != null)
+            {
+                _playerFlashTimer = Mathf.Max(0f, _playerFlashTimer - dt);
+                if (_playerFlashTimer <= 0f)
+                {
+                    _spriteRenderer.color = _spriteBaseColor;
+                }
+                else
+                {
+                    // Sakurai #221: 明暗を交互にして被弾やパリィ瞬間を際立たせる
+                    bool bright = (Mathf.FloorToInt(Time.unscaledTime * 55f) % 2 == 0);
+                    _spriteRenderer.color = bright
+                        ? new Color(1f, 0.92f, 0.85f, 1f)
+                        : new Color(0.32f, 0.14f, 0.18f, 1f);
+                }
+            }
+
+            if (_hitstopTimer > 0f)
+            {
+                _hitstopTimer = Mathf.Max(0f, _hitstopTimer - dt);
+                if (_hitstopTimer <= 0f)
+                {
+                    ClearHitstopState();
+                }
+                else if (_visualRoot != null)
+                {
+                    // Sakurai #047: 与えた側を小さく震わせる（±0.032f → 0f 収束、当たり判定は固定してVisualRootのみ揺らす）
+                    float ratio = _hitstopDuration > 0.001f ? Mathf.Clamp01(_hitstopTimer / _hitstopDuration) : 0f;
+                    float sign = (Mathf.FloorToInt(Time.unscaledTime * 75f) % 2 == 0) ? 1f : -1f;
+                    float offsetX = sign * 0.032f * ratio;
+                    _visualRoot.localPosition = _visualRootBaseLocalPos + new Vector3(offsetX, 0f, 0f);
+                }
+            }
+        }
+
+        private void UpdateDeathAndRespawn(float dt)
+        {
+            _horizontalInput = 0f;
+            _isDashing = false;
+            _isAttacking = false;
+            _isGuarding = false;
+            _isParryCountering = false;
+            _specialSkillTimer = 0f;
+            _isShopOpen = false;
+            _isShowingDialogue = false;
+            ClearPendingHits();
+
+            if (_animator != null && _currentAnimStateHash != AnimDeathHash)
+            {
+                _currentAnimStateHash = AnimDeathHash;
+                _animator.speed = 1f;
+                _animator.Play(AnimDeathHash, 0, 0f);
+            }
+
+            if (_hitstopTimer > 0f)
+            {
+                return;
+            }
+
+            _deathElapsedTimer += dt;
+
+            // BK_death 마지막 프레임(0.53초)에 남아 있던 3개의 노란 잔여 픽셀('이상한 점')이 화면에 남지 않도록 렌더러 숨김
+            if (_deathElapsedTimer >= DeathAnimDissolveTime && _spriteRenderer != null && _spriteRenderer.enabled)
+            {
+                _spriteRenderer.enabled = false;
+            }
+
+            // 1.35초 후 소지금의 절반을 잃고 Stage 1 마을에서 부활
+            if (_deathElapsedTimer >= DeathTotalRespawnDelay)
+            {
+                ReviveInTownAfterDeath();
+            }
+        }
+
+        private void ReviveInTownAfterDeath()
+        {
+            _deathElapsedTimer = 0f;
+            _currentHp = _maxHp;
+            _hurtAnimTimer = 0f;
+            _playerFlashTimer = 0f;
+
+            // 소지금 절반 상실
+            int lostGold = _gold / 2;
+            _gold -= lostGold;
+            RefreshHudStrings();
+
+            if (_spriteRenderer != null)
+            {
+                _spriteRenderer.enabled = true;
+                _spriteRenderer.color = _spriteBaseColor;
+            }
+
+            // Stage 1 (어스름 숲 마을)로 복귀
+            StageManager stageManager = FindAnyObjectByType<StageManager>();
+            if (stageManager != null)
+            {
+                stageManager.ReturnToTownOnDeath();
+            }
+
+            TeleportTo(new Vector2(0f, -0.81f));
+
+            if (_animator != null)
+            {
+                _animator.speed = 1f;
+                _currentAnimStateHash = AnimIdleHash;
+                _animator.Play(AnimIdleHash, 0, 0f);
+            }
+        }
+
         private void Update()
         {
-            UpdateBuffAndToastTimers(Time.deltaTime);
+            float dt = Time.deltaTime;
+            UpdateBuffAndToastTimers(dt);
+            UpdateHitstopAndFlash(dt);
+
+            if (IsDead)
+            {
+                UpdateDeathAndRespawn(dt);
+                return;
+            }
 
             var keyboard = Keyboard.current;
             if (keyboard == null)
@@ -396,9 +698,16 @@ namespace GodOfPickaxe
             {
                 _horizontalInput = 0f;
                 _isDashing = false;
-                UpdateAnimationAndWeapon(Time.deltaTime);
+                UpdateAnimationAndWeapon(dt);
                 return;
             }
+
+            if (_hitstopTimer > 0f)
+            {
+                return;
+            }
+
+            UpdatePendingHits(dt);
 
             if (keyboard.tabKey.wasPressedThisFrame)
             {
@@ -406,6 +715,7 @@ namespace GodOfPickaxe
                 _isShowingDialogue = _isShopOpen;
                 if (_isShopOpen)
                 {
+                    ClearPendingHits();
                     if (_currentZone != null && (_currentZone.Type == ZoneType.Blacksmith || _currentZone.Type == ZoneType.Shop))
                     {
                         _activeShopType = _currentZone.Type;
@@ -453,11 +763,17 @@ namespace GodOfPickaxe
             }
 
             HandleInteractionInput(keyboard);
-            UpdateAnimationAndWeapon(Time.deltaTime);
+            UpdateAnimationAndWeapon(dt);
         }
 
         private void FixedUpdate()
         {
+            if (_hitstopTimer > 0f || IsDead)
+            {
+                _rigidbody.linearVelocity = new Vector2(0f, IsDead ? _rigidbody.linearVelocity.y : 0f);
+                return;
+            }
+
             if (_isShopOpen || _isShowingDialogue || _isInputLocked)
             {
                 _rigidbody.linearVelocity = new Vector2(0f, _rigidbody.linearVelocity.y);
@@ -488,10 +804,36 @@ namespace GodOfPickaxe
                 return;
             }
 
+            if (!_cameraPositionInitialized)
+            {
+                _cameraLogicalX = _cameraTransform.position.x;
+                _cameraBaseY = _cameraTransform.position.y;
+                _cameraPositionInitialized = true;
+            }
+
+            float dt = Time.deltaTime;
             float targetX = Mathf.Clamp(transform.position.x, _cameraMinX, _cameraMaxX);
+            _cameraLogicalX = Mathf.Lerp(_cameraLogicalX, targetX, _cameraSmoothSpeed * dt);
+
+            float shakeX = 0f;
+            float shakeY = 0f;
+            if (_cameraShakeTimer > 0f)
+            {
+                _cameraShakeTimer = Mathf.Max(0f, _cameraShakeTimer - dt);
+                // Sakurai #103: 最初に強く、徐々に収束し、小は縦揺れのみ・中〜大は横も加える
+                float decay = _cameraShakeDuration > 0.001f ? Mathf.Clamp01(_cameraShakeTimer / _cameraShakeDuration) : 0f;
+                float currentAmp = _cameraShakeAmplitude * decay;
+                float signY = (Mathf.FloorToInt(Time.unscaledTime * 70f) % 2 == 0) ? 1f : -1f;
+                shakeY = signY * currentAmp * Random.Range(0.75f, 1.0f);
+                if (!_cameraShakeVerticalOnly)
+                {
+                    float signX = (Mathf.FloorToInt(Time.unscaledTime * 55f) % 2 == 0) ? 1f : -1f;
+                    shakeX = signX * currentAmp * Random.Range(0.65f, 1.0f);
+                }
+            }
+
             Vector3 currentPos = _cameraTransform.position;
-            float nextX = Mathf.Lerp(currentPos.x, targetX, _cameraSmoothSpeed * Time.deltaTime);
-            _cameraTransform.position = new Vector3(nextX, currentPos.y, currentPos.z);
+            _cameraTransform.position = new Vector3(_cameraLogicalX + shakeX, _cameraBaseY + shakeY, currentPos.z);
         }
 
         private void OnCollisionStay2D(Collision2D collision)
@@ -675,23 +1017,67 @@ namespace GodOfPickaxe
             RefreshHudStrings();
         }
 
-        private void PerformMeleeHitbox(float range, int damage)
+        private void PerformMeleeHitbox(
+            float swordReach,
+            int damage,
+            float baseHitstop = 0.06f,
+            float shakeAmplitude = 0.045f,
+            float shakeDuration = 0.085f,
+            bool shakeVerticalOnly = true)
         {
-            Vector2 hitCenter = new Vector2(transform.position.x + _facingDirection * (range * 0.55f), transform.position.y);
-            int count = Physics2D.OverlapCircleNonAlloc(hitCenter, range, _hitBuffer);
+            if (IsDead)
+            {
+                return;
+            }
+
+            const float startOffsetFromCenter = 0.08f;
+            float clampedReach = Mathf.Max(0.6f, swordReach);
+            float boxWidth = clampedReach - startOffsetFromCenter;
+            float boxCenterOffset = startOffsetFromCenter + boxWidth * 0.5f;
+
+            Vector2 boxCenter = new Vector2(
+                transform.position.x + _facingDirection * boxCenterOffset,
+                transform.position.y - 0.08f);
+            Vector2 boxSize = new Vector2(boxWidth, 1.35f);
+
+            int count = Physics2D.OverlapBox(boxCenter, boxSize, 0f, new ContactFilter2D().NoFilter(), _hitBuffer);
+            bool anyHit = false;
+            bool anyKilled = false;
+
             for (int i = 0; i < count; i++)
             {
                 Collider2D col = _hitBuffer[i];
-                if (col != null && col.TryGetComponent(out MonsterController monster))
+                if (col != null && col.TryGetComponent(out MonsterController monster) && !monster.IsDead)
                 {
-                    monster.TakeDamage(damage);
+                    float dx = (monster.transform.position.x - transform.position.x) * _facingDirection;
+                    if (dx < -0.15f || dx > clampedReach + 0.30f)
+                    {
+                        continue;
+                    }
+
+                    anyHit = true;
+                    monster.TakeDamage(damage, baseHitstop);
+                    if (monster.IsDead)
+                    {
+                        anyKilled = true;
+                    }
                 }
+            }
+
+            if (anyHit)
+            {
+                float finalHitstop = anyKilled ? Mathf.Max(baseHitstop + 0.035f, 0.125f) : baseHitstop;
+                TriggerHitstop(finalHitstop);
+
+                float finalShakeAmp = anyKilled ? Mathf.Max(shakeAmplitude, 0.16f) : shakeAmplitude;
+                float finalShakeDur = anyKilled ? Mathf.Max(shakeDuration, 0.20f) : shakeDuration;
+                TriggerCameraShake(finalShakeAmp, finalShakeDur, anyKilled ? false : shakeVerticalOnly);
             }
         }
 
         public int TakeDamage(int rawDamage)
         {
-            if (rawDamage <= 0)
+            if (rawDamage <= 0 || IsDead)
             {
                 return 0;
             }
@@ -715,18 +1101,42 @@ namespace GodOfPickaxe
                 int afterDefense = Mathf.Max(1, rawDamage - CurrentDefense);
                 int guardedDamage = Mathf.Max(1, Mathf.RoundToInt(afterDefense * (1f - _guardDamageReduction)));
                 _currentHp = Mathf.Max(0, _currentHp - guardedDamage);
+                if (_currentHp <= 0)
+                {
+                    _deathElapsedTimer = 0f;
+                    ClearPendingHits();
+                }
+                TriggerHitstop(0.045f);
+                TriggerCameraShake(0.06f, 0.09f, true);
                 return guardedDamage;
             }
 
             _lastWasParried = false;
+            ClearPendingHits();
             int finalDamage = Mathf.Max(1, rawDamage - CurrentDefense);
             _currentHp = Mathf.Max(0, _currentHp - finalDamage);
             _hurtAnimTimer = _currentHp > 0 ? 0.25f : 0f;
+            if (_currentHp <= 0)
+            {
+                _deathElapsedTimer = 0f;
+            }
+
+            // Sakurai #003, #103, #221: 被弾時のヒットストップ・画面振動・明暗フラッシュ
+            TriggerHitstop(_currentHp <= 0 ? 0.14f : 0.07f);
+            TriggerCameraShake(_currentHp <= 0 ? 0.18f : 0.12f, _currentHp <= 0 ? 0.24f : 0.15f, false);
+            _playerFlashTimer = 0.14f;
+
             return finalDamage;
         }
 
         public void TriggerParryCounter(bool fromEnemyHit = false)
         {
+            if (IsDead)
+            {
+                return;
+            }
+
+            ClearPendingHits();
             _isGuarding = false;
             _parryWindowTimer = 0f;
             _parryEndTimer = 0f;
@@ -745,7 +1155,14 @@ namespace GodOfPickaxe
                 _animator.Play(AnimParryCounterHash, 0, 0f);
             }
 
-            PerformMeleeHitbox(2.65f, _currentAttackPower * 2);
+            if (fromEnemyHit)
+            {
+                _playerFlashTimer = 0.12f;
+                TriggerHitstop(0.08f);
+                TriggerCameraShake(0.11f, 0.14f, false);
+            }
+
+            SchedulePendingHit(0.16f, 1.85f, _currentAttackPower * 2, 0.125f, 0.15f, 0.18f, false);
         }
 
         private void ShowToast(string message)
@@ -868,6 +1285,7 @@ namespace GodOfPickaxe
 
             if (keyboard.sKey.wasPressedThisFrame || (keyboard.sKey.isPressed && !_isGuarding))
             {
+                ClearPendingHits();
                 _isGuarding = true;
                 _parryWindowTimer = _parryWindowDuration;
                 _parryEndTimer = 0f;
@@ -1004,6 +1422,11 @@ namespace GodOfPickaxe
 
         private void HandleSpecialSkillInput(Keyboard keyboard)
         {
+            if (_isGuarding || _isParryCountering || _specialSkillTimer > 0f)
+            {
+                return;
+            }
+
             if (keyboard.qKey.wasPressedThisFrame)
             {
                 TriggerSpecialSkill(AnimHeavyAttack1Hash, 1.05f);
@@ -1024,6 +1447,12 @@ namespace GodOfPickaxe
 
         public void TriggerSpecialSkill(int animHash, float duration)
         {
+            if (IsDead)
+            {
+                return;
+            }
+
+            ClearPendingHits();
             _isGuarding = false;
             _parryWindowTimer = 0f;
             _parryEndTimer = 0f;
@@ -1045,11 +1474,34 @@ namespace GodOfPickaxe
                 _animator.Play(animHash, 0, 0f);
             }
 
-            float skillRange = animHash == AnimWeaponArtHash ? 3.30f : 2.75f;
-            int skillDamage = animHash == AnimWeaponArtHash
-                ? _currentAttackPower * 3
-                : Mathf.RoundToInt(_currentAttackPower * 1.8f);
-            PerformMeleeHitbox(skillRange, skillDamage);
+            if (animHash == AnimHeavyAttack1Hash)
+            {
+                int dmg = Mathf.RoundToInt(_currentAttackPower * 1.8f);
+                SchedulePendingHit(0.38f, 1.95f, dmg, 0.11f, 0.12f, 0.16f, false);
+            }
+            else if (animHash == AnimHeavyAttack2Hash)
+            {
+                int dmg = Mathf.RoundToInt(_currentAttackPower * 1.6f);
+                SchedulePendingHit(0.15f, 1.80f, dmg, 0.095f, 0.105f, 0.14f, false);
+            }
+            else if (animHash == AnimHeavyAttack3Hash)
+            {
+                int dmg = Mathf.RoundToInt(_currentAttackPower * 1.9f);
+                SchedulePendingHit(0.26f, 1.95f, dmg, 0.11f, 0.12f, 0.16f, false);
+            }
+            else if (animHash == AnimWeaponArtHash)
+            {
+                int hit12Dmg = _currentAttackPower;
+                int finisherDmg = Mathf.RoundToInt(_currentAttackPower * 1.5f);
+                SchedulePendingHit(0.35f, 2.05f, hit12Dmg, 0.075f, 0.09f, 0.12f, false);
+                SchedulePendingHit(0.82f, 2.05f, hit12Dmg, 0.085f, 0.11f, 0.14f, false);
+                SchedulePendingHit(1.28f, 2.15f, finisherDmg, 0.14f, 0.17f, 0.22f, false);
+            }
+            else
+            {
+                int dmg = Mathf.RoundToInt(_currentAttackPower * 1.8f);
+                SchedulePendingHit(Mathf.Min(0.25f, duration * 0.35f), 1.90f, dmg, 0.105f, 0.115f, 0.15f, false);
+            }
         }
 
         private void HandleAttackInput(Keyboard keyboard)
@@ -1061,6 +1513,7 @@ namespace GodOfPickaxe
 
             if (keyboard.aKey.isPressed && !_isAttacking)
             {
+                ClearPendingHits();
                 _comboIndex = _comboResetTimer > 0f ? (_comboIndex + 1) % 4 : 0;
                 _isAttacking = true;
                 _attackTimer = 0f;
@@ -1071,7 +1524,15 @@ namespace GodOfPickaxe
                 _buffAnimTimer = 0f;
                 _parryEndTimer = 0f;
                 _pickaxeGauge = Mathf.Clamp01(_pickaxeGauge + 0.04f);
-                PerformMeleeHitbox(2.35f, _currentAttackPower);
+
+                bool isComboFinisher = _comboIndex == 3;
+                float hitDelay = GetComboAttackHitDelay(_comboIndex);
+                float swordReach = isComboFinisher ? 1.82f : 1.62f;
+                float hitstop = isComboFinisher ? 0.085f : 0.058f;
+                float shakeAmp = isComboFinisher ? 0.095f : 0.045f;
+                float shakeDur = isComboFinisher ? 0.13f : 0.08f;
+
+                SchedulePendingHit(hitDelay, swordReach, _currentAttackPower, hitstop, shakeAmp, shakeDur, !isComboFinisher);
             }
         }
 
@@ -1083,6 +1544,17 @@ namespace GodOfPickaxe
                 case 1: return 0.375f;
                 case 2: return 0.455f;
                 default: return 0.485f;
+            }
+        }
+
+        private static float GetComboAttackHitDelay(int comboIndex)
+        {
+            switch (comboIndex)
+            {
+                case 0: return 0.11f;
+                case 1: return 0.11f;
+                case 2: return 0.15f;
+                default: return 0.17f;
             }
         }
 
@@ -1105,6 +1577,7 @@ namespace GodOfPickaxe
                 return;
             }
 
+            ClearPendingHits();
             _isGuarding = false;
             _parryWindowTimer = 0f;
             _isParryCountering = false;
@@ -1558,13 +2031,13 @@ namespace GodOfPickaxe
             }
 
             // 2. Floating Overhead Interaction Prompt when standing near Blacksmith / Merchant / NPC
-            if (_currentZone != null && !_isShopOpen && !_isShowingDialogue)
+            if (!IsDead && _currentZone != null && !_isShopOpen && !_isShowingDialogue)
             {
                 DrawOverheadZonePrompt(_currentZone, uiScale);
             }
 
             // 3. NPC Portrait + Dialogue Box + Shop Modal (Blacksmith Weapon Shop OR Merchant Potion Shop)
-            if (_isShopOpen)
+            if (!IsDead && _isShopOpen)
             {
                 if (_activeShopType == ZoneType.Shop && _merchantPotions != null && _merchantPotions.Length > 0)
                 {
@@ -1575,7 +2048,7 @@ namespace GodOfPickaxe
                     DrawBlacksmithShopModal(vw, vh);
                 }
             }
-            else if (_isShowingDialogue)
+            else if (!IsDead && _isShowingDialogue)
             {
                 DrawSimpleNpcDialogueModal(vw, vh);
             }
@@ -1623,7 +2096,7 @@ namespace GodOfPickaxe
                 DrawRect(new Rect(slotRect.x - 2f, slotRect.y - 2f, slotRect.width + 4f, slotRect.height + 4f), borderColor);
                 DrawRect(slotRect, new Color(0.14f, 0.16f, 0.21f, 0.96f));
 
-                if (! _isShopOpen && !_isShowingDialogue)
+                if (!IsDead && !_isShopOpen && !_isShowingDialogue)
                 {
                     if (GUI.Button(slotRect, GUIContent.none, GUIStyle.none))
                     {
@@ -1703,7 +2176,6 @@ namespace GodOfPickaxe
             out float shopY,
             out float shopH)
         {
-            // Darken background slightly so the detailed NPC illustration & dialogue pop
             DrawRect(new Rect(0f, 0f, vw, vh - 56f), new Color(0.03f, 0.03f, 0.05f, 0.62f));
 
             float totalW = Mathf.Min(1070f, vw - 28f);
@@ -1715,7 +2187,6 @@ namespace GodOfPickaxe
             float portraitW = portrait != null ? 336f : 0f;
             float gap = portrait != null ? 10f : 0f;
 
-            // 1. Left Column: Frameless, Larger Detailed NPC Illustration
             if (portrait != null && portrait.texture != null)
             {
                 Rect imgArea = new Rect(startX - 24f, startY - 38f, portraitW + 34f, totalH + 46f);
@@ -1735,14 +2206,12 @@ namespace GodOfPickaxe
                 GUI.DrawTextureWithTexCoords(finalImgRect, portrait.texture, portraitUv, true);
             }
 
-            // 2. Right Column: Top Dialogue Window + Bottom Shop Box bounds
             rightX = startX + portraitW + gap;
             rightW = totalW - portraitW - gap;
             float dialogueH = 92f;
             shopY = startY + dialogueH + 12f;
             shopH = totalH - dialogueH - 12f;
 
-            // 2-A. Dialogue Box (black border, dialogue line only)
             DrawRect(new Rect(rightX - 3f, startY - 3f, rightW + 6f, dialogueH + 6f), new Color(0.02f, 0.02f, 0.03f, 0.98f));
             DrawRect(new Rect(rightX, startY, rightW, dialogueH), new Color(0.11f, 0.12f, 0.16f, 0.97f));
 
@@ -1754,7 +2223,6 @@ namespace GodOfPickaxe
                 _isShowingDialogue = false;
             }
 
-            // 2-B. Shop Box Container (black border)
             DrawRect(new Rect(rightX - 3f, shopY - 3f, rightW + 6f, shopH + 6f), new Color(0.02f, 0.02f, 0.03f, 0.98f));
             DrawRect(new Rect(rightX, shopY, rightW, shopH), new Color(0.11f, 0.12f, 0.16f, 0.97f));
 

@@ -44,6 +44,7 @@ namespace GodOfPickaxe
         [SerializeField] private SpriteRenderer _groundVisual;
         [SerializeField] private GameObject[] _townProps;
         [SerializeField] private GameObject _stage2PropsRoot;
+        [SerializeField] private GameObject _stage3PropsRoot;
         [SerializeField] private Transform _rightWall;
         [SerializeField] private Camera _camera;
         [SerializeField] private Sprite _pickaxeMarkerSprite;
@@ -120,6 +121,11 @@ namespace GodOfPickaxe
         public void SetStage2PropsRoot(GameObject stage2PropsRoot)
         {
             _stage2PropsRoot = stage2PropsRoot;
+        }
+
+        public void SetStage3PropsRoot(GameObject stage3PropsRoot)
+        {
+            _stage3PropsRoot = stage3PropsRoot;
         }
 
         public void SetRightWall(Transform rightWall)
@@ -269,6 +275,19 @@ namespace GodOfPickaxe
             return true;
         }
 
+        /// <summary>
+        /// 플레이어 사망 시 Stage 1(어스름 숲 마을, index = 0)로 복귀 처리.
+        /// </summary>
+        public void ReturnToTownOnDeath()
+        {
+            _isMapOpen = false;
+            _justClearedStage = -1;
+            _currentStage = 0;
+            _selectedStage = 0;
+            _fadeTimer = FadeDuration;
+            ApplyStageVisuals(0);
+        }
+
         [ContextMenu("Reset Stage Progress")]
         public void ResetProgress()
         {
@@ -278,29 +297,59 @@ namespace GodOfPickaxe
 
         private static Color GetStageLayerMultiplier(int stageIndex, int sortingOrder, Color baseStageTint)
         {
-            if (stageIndex != 1)
+            if (stageIndex == 1)
             {
-                return baseStageTint;
+                // Stage 2 (안개 늪): 푸른색을 강하게 죽이고 탁한 올리브·독안개·이끼 늪 색감으로 변환
+                if (sortingOrder == -16 || sortingOrder == -13)
+                {
+                    return new Color(0.72f, 1.08f, 0.22f, 0.90f);
+                }
+                if (sortingOrder <= -18)
+                {
+                    return new Color(0.64f, 1.15f, 0.14f, 1f);
+                }
+                if (sortingOrder >= -10)
+                {
+                    return new Color(0.60f, 0.82f, 0.14f, 1f);
+                }
+                return new Color(0.54f, 0.90f, 0.12f, 1f);
             }
 
-            // Stage 2 (안개 늪): 푸른색을 강하게 죽이고 탁한 올리브·독안개·이끼 늪 색감으로 변환
-            if (sortingOrder == -16 || sortingOrder == -13)
+            if (stageIndex == 2)
             {
-                // 햇살 레이어 -> 황록색 독안개/늪 안개 줄기
-                return new Color(0.72f, 1.08f, 0.22f, 0.90f);
+                // Stage 3 (잿빛 폐허): 불타 무너진 잿빛·보랏빛 안개와 어두운 숯빛 폐허 톤
+                if (sortingOrder == -16 || sortingOrder == -13)
+                {
+                    return new Color(0.82f, 0.78f, 0.88f, 0.65f);
+                }
+                if (sortingOrder <= -18)
+                {
+                    return new Color(0.74f, 0.70f, 0.82f, 1f);
+                }
+                if (sortingOrder >= -10)
+                {
+                    return new Color(0.58f, 0.56f, 0.64f, 1f);
+                }
+                return new Color(0.64f, 0.62f, 0.70f, 1f);
             }
-            if (sortingOrder <= -18)
+
+            return baseStageTint;
+        }
+
+        private static void RespawnStageMonsters(GameObject stageRoot)
+        {
+            if (stageRoot == null)
             {
-                // 원경 하늘/안개 숲 -> 탁한 늪지대 안개빛 녹색
-                return new Color(0.64f, 1.15f, 0.14f, 1f);
+                return;
             }
-            if (sortingOrder >= -10)
+            MonsterController[] monsters = stageRoot.GetComponentsInChildren<MonsterController>(true);
+            for (int i = 0; i < monsters.Length; i++)
             {
-                // 지면 풀/진흙 -> 축축한 이끼와 늪 진흙색
-                return new Color(0.60f, 0.82f, 0.14f, 1f);
+                if (monsters[i] != null)
+                {
+                    monsters[i].Respawn();
+                }
             }
-            // 중경/근경 나무 기둥 및 수관 -> 어두운 늪지대 고목/이끼 색
-            return new Color(0.54f, 0.90f, 0.12f, 1f);
         }
 
         private void ApplyStageVisuals(int index)
@@ -336,12 +385,25 @@ namespace GodOfPickaxe
             if (_stage2PropsRoot != null)
             {
                 _stage2PropsRoot.SetActive(index == 1);
+                if (index == 1)
+                {
+                    RespawnStageMonsters(_stage2PropsRoot);
+                }
+            }
+            if (_stage3PropsRoot != null)
+            {
+                _stage3PropsRoot.SetActive(index == 2);
+                if (index == 2)
+                {
+                    RespawnStageMonsters(_stage3PropsRoot);
+                }
             }
 
-            // Stage 2 (안개 늪)는 기본 마을(Stage 1) 대비 3배 길이로 확장
-            float exitX = index == 1 ? 61.50f : 14.35f;
-            float rightWallX = index == 1 ? 63.00f : 15.50f;
-            float camMaxX = index == 1 ? 58.50f : 11.50f;
+            // Stage 2 (안개 늪)를 기준으로 원정 스테이지(Stage 2~5) 길이를 전부 동일하게 확장 (61.50f)
+            bool isExtendedStage = index >= 1;
+            float exitX = isExtendedStage ? 61.50f : 14.35f;
+            float rightWallX = isExtendedStage ? 63.00f : 15.50f;
+            float camMaxX = isExtendedStage ? 58.50f : 11.50f;
             _mapCloseRetreatX = exitX - 1.75f;
 
             Vector3 myPos = transform.position;
