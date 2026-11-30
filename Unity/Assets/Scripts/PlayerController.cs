@@ -200,6 +200,7 @@ namespace GodOfPickaxe
         private Vector3 _visualRootBaseLocalPos;
         private Color _spriteBaseColor = Color.white;
         private float _playerFlashTimer;
+        private float _knockbackVelocityX;
         private float _cameraLogicalX;
         private float _cameraBaseY;
         private bool _cameraPositionInitialized;
@@ -776,19 +777,29 @@ namespace GodOfPickaxe
 
             if (_isShopOpen || _isShowingDialogue || _isInputLocked)
             {
+                _knockbackVelocityX = 0f;
                 _rigidbody.linearVelocity = new Vector2(0f, _rigidbody.linearVelocity.y);
                 return;
             }
 
+            if (Mathf.Abs(_knockbackVelocityX) > 0.05f)
+            {
+                _knockbackVelocityX = Mathf.MoveTowards(_knockbackVelocityX, 0f, 34f * Time.fixedDeltaTime);
+            }
+            else
+            {
+                _knockbackVelocityX = 0f;
+            }
+
             if (_isGuarding || _isParryCountering || _specialSkillTimer > 0f)
             {
-                _rigidbody.linearVelocity = new Vector2(0f, _rigidbody.linearVelocity.y);
+                _rigidbody.linearVelocity = new Vector2(_knockbackVelocityX * 0.45f, _rigidbody.linearVelocity.y);
             }
             else
             {
                 float currentSpeed = (_isDashing ? _dashSpeed : _moveSpeed) * CurrentSpeedMultiplier * CurrentSwampSpeedMultiplier;
                 float vx = _isAttacking ? _horizontalInput * (currentSpeed * 0.55f) : _horizontalInput * currentSpeed;
-                _rigidbody.linearVelocity = new Vector2(vx, _rigidbody.linearVelocity.y);
+                _rigidbody.linearVelocity = new Vector2(vx + _knockbackVelocityX, _rigidbody.linearVelocity.y);
             }
 
             if (transform.position.y <= _groundY && Mathf.Abs(_rigidbody.linearVelocity.y) <= 0.05f)
@@ -1127,6 +1138,21 @@ namespace GodOfPickaxe
             _playerFlashTimer = 0.14f;
 
             return finalDamage;
+        }
+
+        public void ApplyKnockback(int direction, float speed = 9.5f, float upwardBoost = 3.2f)
+        {
+            if (IsDead || _isParryCountering)
+            {
+                return;
+            }
+            int dir = direction >= 0 ? 1 : -1;
+            _knockbackVelocityX = dir * speed;
+            if (_rigidbody != null && _isGrounded && upwardBoost > 0f && !_isGuarding)
+            {
+                _rigidbody.linearVelocity = new Vector2(_rigidbody.linearVelocity.x, upwardBoost);
+                _isGrounded = false;
+            }
         }
 
         public void TriggerParryCounter(bool fromEnemyHit = false)

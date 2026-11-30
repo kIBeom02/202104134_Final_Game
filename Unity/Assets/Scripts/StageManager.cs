@@ -45,6 +45,8 @@ namespace GodOfPickaxe
         [SerializeField] private GameObject[] _townProps;
         [SerializeField] private GameObject _stage2PropsRoot;
         [SerializeField] private GameObject _stage3PropsRoot;
+        [SerializeField] private GameObject _stage4PropsRoot;
+        [SerializeField] private GameObject _stage5PropsRoot;
         [SerializeField] private Transform _rightWall;
         [SerializeField] private Camera _camera;
         [SerializeField] private Sprite _pickaxeMarkerSprite;
@@ -126,6 +128,16 @@ namespace GodOfPickaxe
         public void SetStage3PropsRoot(GameObject stage3PropsRoot)
         {
             _stage3PropsRoot = stage3PropsRoot;
+        }
+
+        public void SetStage4PropsRoot(GameObject stage4PropsRoot)
+        {
+            _stage4PropsRoot = stage4PropsRoot;
+        }
+
+        public void SetStage5PropsRoot(GameObject stage5PropsRoot)
+        {
+            _stage5PropsRoot = stage5PropsRoot;
         }
 
         public void SetRightWall(Transform rightWall)
@@ -210,8 +222,30 @@ namespace GodOfPickaxe
             {
                 return;
             }
+            if (_currentStage == 4 && _stage5PropsRoot != null && !AreAllBossesDefeated(_stage5PropsRoot))
+            {
+                player.TeleportTo(new Vector2(_mapCloseRetreatX, player.transform.position.y));
+                return;
+            }
             MarkCurrentStageCleared();
             OpenMap();
+        }
+
+        private static bool AreAllBossesDefeated(GameObject stageRoot)
+        {
+            if (stageRoot == null)
+            {
+                return true;
+            }
+            MonsterController[] monsters = stageRoot.GetComponentsInChildren<MonsterController>(true);
+            for (int i = 0; i < monsters.Length; i++)
+            {
+                if (monsters[i] != null && monsters[i].IsBoss && !monsters[i].IsDead)
+                {
+                    return false;
+                }
+            }
+            return true;
         }
 
         public void MarkCurrentStageCleared()
@@ -396,6 +430,22 @@ namespace GodOfPickaxe
                 if (index == 2)
                 {
                     RespawnStageMonsters(_stage3PropsRoot);
+                }
+            }
+            if (_stage4PropsRoot != null)
+            {
+                _stage4PropsRoot.SetActive(index == 3);
+                if (index == 3)
+                {
+                    RespawnStageMonsters(_stage4PropsRoot);
+                }
+            }
+            if (_stage5PropsRoot != null)
+            {
+                _stage5PropsRoot.SetActive(index == 4);
+                if (index == 4)
+                {
+                    RespawnStageMonsters(_stage5PropsRoot);
                 }
             }
 
