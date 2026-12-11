@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 49eee88991a6f1649822617a853a7d5f
+guid: fe59190eb34e382409bf411c0874b37e
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -48,7 +48,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 48
+  spritePixelsToUnits: 24
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -112,89 +112,177 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: herbalist_talk_to_idle_00
+      name: merchant_idle_00
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 58
-        height: 96
+        width: 50
+        height: 60
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.50999999, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 67c954fa59b34d0fb5bf55370d6f1875
-      internalID: 4100000380650293000
+      spriteID: 96a20fc095c644838f8ead91cfc960f3
+      internalID: 4300001216777998000
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_talk_to_idle_01
+      name: merchant_idle_01
       rect:
         serializedVersion: 2
-        x: 58
+        x: 50
         y: 0
-        width: 58
-        height: 96
+        width: 50
+        height: 60
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.50999999, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: f6c24f20a0b74b94a3007119eb94dc31
-      internalID: 4100001185433648001
+      spriteID: ae9f4d6716974faa8ff9158393cabae1
+      internalID: 4300001216777999001
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_talk_to_idle_02
+      name: merchant_idle_02
       rect:
         serializedVersion: 2
-        x: 116
+        x: 100
         y: 0
-        width: 58
-        height: 96
+        width: 50
+        height: 60
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.50999999, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b9e25a713b554338977c6b484b26dc84
-      internalID: 4100000782149121002
+      spriteID: aec30df01b814232ae662f21db982fb0
+      internalID: 4300001216777996002
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_talk_to_idle_03
+      name: merchant_idle_03
       rect:
         serializedVersion: 2
-        x: 174
+        x: 150
         y: 0
-        width: 58
-        height: 96
+        width: 50
+        height: 60
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.50999999, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4c8ddcd41e1c40e2b61c15859a4632c8
-      internalID: 4100001946734234003
+      spriteID: c91020481dee48639e26b221c8508402
+      internalID: 4300001216777997003
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: merchant_idle_04
+      rect:
+        serializedVersion: 2
+        x: 200
+        y: 0
+        width: 50
+        height: 60
+      alignment: 9
+      pivot: {x: 0.50999999, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 14ea55405eb340a9981cc7fcf346e1ef
+      internalID: 4300001216778002004
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: merchant_idle_05
+      rect:
+        serializedVersion: 2
+        x: 250
+        y: 0
+        width: 50
+        height: 60
+      alignment: 9
+      pivot: {x: 0.50999999, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b362df726b764991abaa9f3cffddee67
+      internalID: 4300001216778003005
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: merchant_idle_06
+      rect:
+        serializedVersion: 2
+        x: 300
+        y: 0
+        width: 50
+        height: 60
+      alignment: 9
+      pivot: {x: 0.50999999, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: b550e70e5a734b2497e89af1aac781e7
+      internalID: 4300001216778000006
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: merchant_idle_07
+      rect:
+        serializedVersion: 2
+        x: 350
+        y: 0
+        width: 50
+        height: 60
+      alignment: 9
+      pivot: {x: 0.50999999, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: 0
+      bones: []
+      spriteID: 0b60de2da03948f6b79c18f58b294981
+      internalID: 4300001216778001007
       vertices: []
       indices: 
       edges: []
@@ -213,10 +301,14 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      herbalist_talk_to_idle_00: 4100000380650293000
-      herbalist_talk_to_idle_01: 4100001185433648001
-      herbalist_talk_to_idle_02: 4100000782149121002
-      herbalist_talk_to_idle_03: 4100001946734234003
+      merchant_idle_00: 4300001216777998000
+      merchant_idle_01: 4300001216777999001
+      merchant_idle_02: 4300001216777996002
+      merchant_idle_03: 4300001216777997003
+      merchant_idle_04: 4300001216778002004
+      merchant_idle_05: 4300001216778003005
+      merchant_idle_06: 4300001216778000006
+      merchant_idle_07: 4300001216778001007
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

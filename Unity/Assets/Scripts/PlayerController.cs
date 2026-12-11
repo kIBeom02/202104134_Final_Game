@@ -101,8 +101,8 @@ namespace GodOfPickaxe
         [SerializeField] private int _maxHp = 100;
         [SerializeField] private int _currentHp = 100;
         [SerializeField] private int _baseDefense = 10;
-        [SerializeField] private int _gold = 8933;
-        [SerializeField] private float _pickaxeGauge = 0.65f;
+        [SerializeField] private int _gold = 0;
+        [SerializeField] private float _pickaxeGauge = 0f;
         [SerializeField] private int _currentAttackPower = 15;
         [SerializeField] private string _currentWeaponName = "기본 흑기사 검 (Lv.1)";
 
@@ -118,7 +118,14 @@ namespace GodOfPickaxe
 
         [Header("Merchant Potion Shop & Quickslots")]
         [SerializeField] private Sprite _merchantDialoguePortrait;
+
+        [Header("Soldier Quest NPC")]
+        [SerializeField] private Sprite _soldierDialoguePortrait;
         [SerializeField] private PotionShopItem[] _merchantPotions;
+
+        [Header("Title Screen")]
+        [SerializeField] private string _gameTitle = "흑기사의 여정";
+        [SerializeField] private string _gameSubtitle = "DARK KNIGHT CHRONICLE";
 
         [Header("Camera Follow")]
         [SerializeField] private Transform _cameraTransform;
@@ -192,7 +199,7 @@ namespace GodOfPickaxe
         private float _deathElapsedTimer;
 
         // Sakurai #036, #077 (Attack Startup -> Impact Frame Synchronization)
-        private readonly PendingMeleeHit[] _pendingHits = new PendingMeleeHit[3];
+        private readonly PendingMeleeHit[] _pendingHits = new PendingMeleeHit[6];
 
         // Sakurai #003, #047 (Hitstop + Attacker Micro-vibration), #103 (Camera Shake), #221 (Contrast Flash)
         private float _hitstopTimer;
@@ -209,12 +216,40 @@ namespace GodOfPickaxe
         private float _cameraShakeAmplitude;
         private bool _cameraShakeVerticalOnly;
 
+        public enum SoldierQuestState
+        {
+            NotAccepted = 0,
+            InProgress = 1,
+            Completed = 2
+        }
+
+        private const int SoldierQuestTargetCount = 5;
+        private const int SoldierQuestRewardGold = 600;
+
         private InteractableZone _currentZone;
         private SwampZone _currentSwampZone;
         private readonly Collider2D[] _hitBuffer = new Collider2D[16];
         private ZoneType _activeShopType = ZoneType.Blacksmith;
         private bool _isShowingDialogue;
         private bool _isShopOpen;
+        private bool _isQuestDialogueOpen;
+        private bool _isPauseMenuOpen;
+        private bool _isTitleScreenOpen = true;
+        private bool _isEndingScreenOpen;
+        private float _endingTriggerDelayTimer;
+        private float _endingFadeAlpha;
+        private bool _hasTitleSavePreview;
+        private string _titleSavePreviewText = string.Empty;
+        private int _titleSelectedIndex;
+        private GUIStyle _titleMainStyle;
+        private GUIStyle _titleSubStyle;
+        private GUIStyle _titleBtnStyle;
+        private int _initialGold;
+        private int _initialAttackPower;
+        private string _initialWeaponName;
+        private string _lastSavedAtText = string.Empty;
+        private SoldierQuestState _soldierQuestState = SoldierQuestState.NotAccepted;
+        private int _soldierQuestKillCount;
         private string _activeSpeaker = "대장장이";
         private string _activeDialogue = "어서 오게! 마음에 드는 무기를 골라 보게나!";
         private Sprite _activePortrait;
@@ -227,7 +262,7 @@ namespace GodOfPickaxe
         private float _toastTimer;
         private string _toastMessage = string.Empty;
 
-        private string _cachedGoldText = "Gold: 8933";
+        private string _cachedGoldText = "Gold: 0";
         private int _lastDisplayedGold = -1;
         private readonly string[] _potionCountLabels = { "x0", "x0", "x0" };
         private readonly string[] _potionSlotOwnedTexts = { "보유: 0개", "보유: 0개", "보유: 0개" };
@@ -255,6 +290,8 @@ namespace GodOfPickaxe
         public bool IsShowingDialogue => _isShowingDialogue;
         public bool IsShopOpen => _isShopOpen;
         public ZoneType ActiveShopType => _activeShopType;
+        public SoldierQuestState CurrentSoldierQuestState => _soldierQuestState;
+        public int SoldierQuestKillCount => _soldierQuestKillCount;
         public int Gold => _gold;
         public int CurrentHp => _currentHp;
         public bool IsDead => _currentHp <= 0;
@@ -327,10 +364,256 @@ namespace GodOfPickaxe
                 _spriteBaseColor = _spriteRenderer.color;
             }
 
+            _initialGold = _gold;
+            _initialAttackPower = _currentAttackPower;
+            _initialWeaponName = _currentWeaponName;
             _activePortrait = _blacksmithDialoguePortrait;
             InitOwnedWeapons();
             InitPotionCounts();
             RefreshHudStrings();
+        }
+
+        private void Start()
+        {
+            OpenTitleScreen();
+        }
+
+        public void OpenTitleScreen()
+        {
+            SetPauseMenuOpen(false);
+            _isShopOpen = false;
+            _isShowingDialogue = false;
+            _isQuestDialogueOpen = false;
+            _isEndingScreenOpen = false;
+            _endingTriggerDelayTimer = 0f;
+            _endingFadeAlpha = 0f;
+            _isTitleScreenOpen = true;
+            _horizontalInput = 0f;
+            _isDashing = false;
+            _isGuarding = false;
+
+            StageManager stageManager = FindAnyObjectByType<StageManager>();
+            if (stageManager != null && stageManager.CurrentStage != 0)
+            {
+                stageManager.ReturnToTownOnDeath();
+            }
+            TeleportTo(new Vector2(0f, -0.81f));
+
+            RefreshTitleSavePreview();
+            _titleSelectedIndex = _hasTitleSavePreview ? 0 : 1;
+        }
+
+        private void RefreshTitleSavePreview()
+        {
+            if (GameSaveSystem.TryLoad(out GameSaveData data) && data != null)
+            {
+                _hasTitleSavePreview = true;
+                _lastSavedAtText = data.savedAt ?? string.Empty;
+                int unlockedStage = Mathf.Clamp(data.highestClearedStage + 2, 1, 5);
+                _titleSavePreviewText = "저장 기록: " + _lastSavedAtText + "  |  Gold " + data.gold + "  |  Stage " + unlockedStage + " 해금";
+            }
+            else
+            {
+                _hasTitleSavePreview = false;
+                _titleSavePreviewText = "저장된 게임 데이터가 없습니다.";
+            }
+        }
+
+        private void StartContinueFromTitle()
+        {
+            if (!_hasTitleSavePreview)
+            {
+                return;
+            }
+            LoadGame(false);
+            _isTitleScreenOpen = false;
+            TeleportTo(new Vector2(0f, -0.81f));
+        }
+
+        private void StartNewGameFromTitle()
+        {
+            ResetSaveAndNewGame(false);
+            _isTitleScreenOpen = false;
+        }
+
+        private static void QuitApplication()
+        {
+#if UNITY_EDITOR
+            UnityEditor.EditorApplication.isPlaying = false;
+#else
+            Application.Quit();
+#endif
+        }
+
+        private void OnDisable()
+        {
+            if (_isPauseMenuOpen)
+            {
+                _isPauseMenuOpen = false;
+                Time.timeScale = 1f;
+            }
+        }
+
+        public void SetPauseMenuOpen(bool open)
+        {
+            _isPauseMenuOpen = open;
+            Time.timeScale = open ? 0f : 1f;
+            if (open)
+            {
+                ClearPendingHits();
+                _horizontalInput = 0f;
+                _isDashing = false;
+                _isGuarding = false;
+            }
+        }
+
+        public void SaveGame(bool showToast = true)
+        {
+            InitOwnedWeapons();
+            InitPotionCounts();
+
+            StageManager stageManager = FindAnyObjectByType<StageManager>();
+            GameSaveData data = new GameSaveData
+            {
+                gold = _gold,
+                currentHp = Mathf.Clamp(_currentHp, 1, _maxHp),
+                equippedShopIndex = _equippedShopIndex,
+                ownedWeapons = _ownedWeapons != null ? (bool[])_ownedWeapons.Clone() : new bool[0],
+                potionCounts = _potionCounts != null ? (int[])_potionCounts.Clone() : new int[0],
+                soldierQuestState = (int)_soldierQuestState,
+                soldierQuestKillCount = _soldierQuestKillCount,
+                highestClearedStage = stageManager != null ? stageManager.HighestCleared : -1
+            };
+
+            if (GameSaveSystem.Save(data))
+            {
+                _lastSavedAtText = data.savedAt;
+                if (showToast)
+                {
+                    ShowToast("게임이 저장되었습니다! (" + _lastSavedAtText + ")");
+                }
+            }
+            else if (showToast)
+            {
+                ShowToast("저장에 실패했습니다.");
+            }
+        }
+
+        public bool LoadGame(bool showToast = true)
+        {
+            if (!GameSaveSystem.TryLoad(out GameSaveData data) || data == null)
+            {
+                if (showToast)
+                {
+                    ShowToast("저장된 데이터가 없습니다.");
+                }
+                return false;
+            }
+
+            InitOwnedWeapons();
+            InitPotionCounts();
+
+            _gold = Mathf.Max(0, data.gold);
+            _currentHp = Mathf.Clamp(data.currentHp > 0 ? data.currentHp : _maxHp, 1, _maxHp);
+            _lastSavedAtText = data.savedAt ?? string.Empty;
+
+            if (_ownedWeapons != null)
+            {
+                for (int i = 0; i < _ownedWeapons.Length; i++)
+                {
+                    _ownedWeapons[i] = data.ownedWeapons != null && i < data.ownedWeapons.Length && data.ownedWeapons[i];
+                }
+            }
+
+            if (data.equippedShopIndex >= 0 &&
+                _topFiveWeapons != null &&
+                data.equippedShopIndex < _topFiveWeapons.Length &&
+                _ownedWeapons != null &&
+                _ownedWeapons[data.equippedShopIndex])
+            {
+                EquipShopWeapon(data.equippedShopIndex);
+            }
+            else
+            {
+                _equippedShopIndex = -1;
+                _currentWeaponName = _initialWeaponName;
+                _currentAttackPower = _initialAttackPower;
+            }
+
+            if (_potionCounts != null)
+            {
+                for (int i = 0; i < _potionCounts.Length; i++)
+                {
+                    _potionCounts[i] = (data.potionCounts != null && i < data.potionCounts.Length)
+                        ? Mathf.Max(0, data.potionCounts[i])
+                        : 0;
+                }
+            }
+
+            _soldierQuestState = (SoldierQuestState)Mathf.Clamp(data.soldierQuestState, 0, 2);
+            _soldierQuestKillCount = Mathf.Clamp(data.soldierQuestKillCount, 0, SoldierQuestTargetCount);
+
+            StageManager stageManager = FindAnyObjectByType<StageManager>();
+            if (stageManager != null)
+            {
+                stageManager.SetHighestClearedStage(data.highestClearedStage);
+                if (showToast)
+                {
+                    stageManager.ReturnToTownOnDeath();
+                    TeleportTo(new Vector2(0f, -0.81f));
+                }
+            }
+
+            RefreshHudStrings();
+
+            if (showToast)
+            {
+                SetPauseMenuOpen(false);
+                ShowToast("저장 데이터를 불러왔습니다!");
+            }
+            return true;
+        }
+
+        public void ResetSaveAndNewGame(bool showToast = true)
+        {
+            GameSaveSystem.DeleteSave();
+            _lastSavedAtText = string.Empty;
+            _gold = _initialGold;
+            _currentHp = _maxHp;
+            _pickaxeGauge = 0f;
+            _equippedShopIndex = -1;
+            _currentWeaponName = _initialWeaponName;
+            _currentAttackPower = _initialAttackPower;
+            _speedBuffRemaining = 0f;
+            _defenseBuffRemaining = 0f;
+            _soldierQuestState = SoldierQuestState.NotAccepted;
+            _soldierQuestKillCount = 0;
+
+            InitOwnedWeapons();
+            if (_ownedWeapons != null)
+            {
+                for (int i = 0; i < _ownedWeapons.Length; i++) _ownedWeapons[i] = false;
+            }
+            InitPotionCounts();
+            if (_potionCounts != null)
+            {
+                for (int i = 0; i < _potionCounts.Length; i++) _potionCounts[i] = 0;
+            }
+
+            StageManager stageManager = FindAnyObjectByType<StageManager>();
+            if (stageManager != null)
+            {
+                stageManager.ResetProgress();
+                stageManager.ReturnToTownOnDeath();
+            }
+
+            TeleportTo(new Vector2(0f, -0.81f));
+            RefreshHudStrings();
+            SetPauseMenuOpen(false);
+            if (showToast)
+            {
+                ShowToast("저장 데이터를 초기화하고 새로 시작합니다!");
+            }
         }
 
         private void InitOwnedWeapons()
@@ -384,6 +667,8 @@ namespace GodOfPickaxe
             _parryWindowTimer = 0f;
             _isShopOpen = false;
             _isShowingDialogue = false;
+            _isQuestDialogueOpen = false;
+            SetPauseMenuOpen(false);
         }
 
         public void SetCameraMaxX(float maxX)
@@ -667,7 +952,7 @@ namespace GodOfPickaxe
                 stageManager.ReturnToTownOnDeath();
             }
 
-            TeleportTo(new Vector2(0f, -0.81f));
+            TeleportTo(new Vector2(-6.5f, -0.81f));
 
             if (_animator != null)
             {
@@ -675,12 +960,37 @@ namespace GodOfPickaxe
                 _currentAnimStateHash = AnimIdleHash;
                 _animator.Play(AnimIdleHash, 0, 0f);
             }
+
+            SaveGame(false);
+        }
+
+        private void ToggleFullscreenWindowMode()
+        {
+            if (Screen.fullScreenMode != FullScreenMode.Windowed)
+            {
+                Screen.SetResolution(1280, 720, FullScreenMode.Windowed);
+            }
+            else
+            {
+                int fullW = Display.main != null && Display.main.systemWidth > 0 ? Display.main.systemWidth : 1920;
+                int fullH = Display.main != null && Display.main.systemHeight > 0 ? Display.main.systemHeight : 1080;
+                Screen.SetResolution(fullW, fullH, FullScreenMode.FullScreenWindow);
+            }
         }
 
         private void Update()
         {
+            var keyboard = Keyboard.current;
+            if (keyboard != null &&
+                (keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed) &&
+                (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
+            {
+                ToggleFullscreenWindowMode();
+                return;
+            }
+
             float dt = Time.deltaTime;
-            UpdateBuffAndToastTimers(dt);
+            UpdateBuffAndToastTimers(Time.unscaledDeltaTime);
             UpdateHitstopAndFlash(dt);
 
             if (IsDead)
@@ -689,10 +999,46 @@ namespace GodOfPickaxe
                 return;
             }
 
-            var keyboard = Keyboard.current;
             if (keyboard == null)
             {
                 return;
+            }
+
+            if (_isTitleScreenOpen)
+            {
+                _horizontalInput = 0f;
+                _isDashing = false;
+                HandleTitleScreenKeyboard(keyboard);
+                UpdateAnimationAndWeapon(dt);
+                return;
+            }
+
+            if (_isEndingScreenOpen)
+            {
+                _horizontalInput = 0f;
+                _isDashing = false;
+                _endingFadeAlpha = Mathf.MoveTowards(_endingFadeAlpha, 1f, Time.unscaledDeltaTime * 1.4f);
+                if (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame)
+                {
+                    OpenTitleScreen();
+                }
+                UpdateAnimationAndWeapon(dt);
+                return;
+            }
+
+            if (_endingTriggerDelayTimer > 0f)
+            {
+                _endingTriggerDelayTimer -= dt;
+                if (_endingTriggerDelayTimer <= 0f)
+                {
+                    _isEndingScreenOpen = true;
+                    _endingFadeAlpha = 0f;
+                    _isShopOpen = false;
+                    _isShowingDialogue = false;
+                    _isQuestDialogueOpen = false;
+                    SetPauseMenuOpen(false);
+                    ClearPendingHits();
+                }
             }
 
             if (_isInputLocked)
@@ -703,12 +1049,40 @@ namespace GodOfPickaxe
                 return;
             }
 
+            if (_isPauseMenuOpen)
+            {
+                _horizontalInput = 0f;
+                _isDashing = false;
+                if (keyboard.escapeKey.wasPressedThisFrame)
+                {
+                    SetPauseMenuOpen(false);
+                }
+                else if (keyboard.f5Key.wasPressedThisFrame)
+                {
+                    SaveGame(true);
+                }
+                return;
+            }
+
             if (_hitstopTimer > 0f)
             {
                 return;
             }
 
             UpdatePendingHits(dt);
+
+            if (!_isShopOpen && !_isShowingDialogue)
+            {
+                if (keyboard.escapeKey.wasPressedThisFrame)
+                {
+                    SetPauseMenuOpen(true);
+                    return;
+                }
+                if (keyboard.f5Key.wasPressedThisFrame)
+                {
+                    SaveGame(true);
+                }
+            }
 
             if (keyboard.tabKey.wasPressedThisFrame)
             {
@@ -775,7 +1149,7 @@ namespace GodOfPickaxe
                 return;
             }
 
-            if (_isShopOpen || _isShowingDialogue || _isInputLocked)
+            if (_isShopOpen || _isShowingDialogue || _isInputLocked || _isPauseMenuOpen || _isTitleScreenOpen || _isEndingScreenOpen)
             {
                 _knockbackVelocityX = 0f;
                 _rigidbody.linearVelocity = new Vector2(0f, _rigidbody.linearVelocity.y);
@@ -864,6 +1238,87 @@ namespace GodOfPickaxe
             {
                 _isShopOpen = false;
                 _isShowingDialogue = false;
+                _isQuestDialogueOpen = false;
+                return;
+            }
+
+            if (_isQuestDialogueOpen && _isShowingDialogue && !_isShopOpen &&
+                (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame))
+            {
+                if (_soldierQuestState == SoldierQuestState.NotAccepted)
+                {
+                    AcceptSoldierQuest();
+                }
+                else if (_soldierQuestState == SoldierQuestState.InProgress && _soldierQuestKillCount >= SoldierQuestTargetCount)
+                {
+                    CompleteSoldierQuest();
+                }
+            }
+        }
+
+        public void AcceptSoldierQuest()
+        {
+            if (_soldierQuestState == SoldierQuestState.NotAccepted)
+            {
+                _soldierQuestState = SoldierQuestState.InProgress;
+                _soldierQuestKillCount = 0;
+                _isShowingDialogue = false;
+                _isQuestDialogueOpen = false;
+                SaveGame(false);
+            }
+        }
+
+        public void CompleteSoldierQuest()
+        {
+            if (_soldierQuestState == SoldierQuestState.InProgress && _soldierQuestKillCount >= SoldierQuestTargetCount)
+            {
+                _soldierQuestState = SoldierQuestState.Completed;
+                AddGold(SoldierQuestRewardGold);
+                _isShowingDialogue = false;
+                _isQuestDialogueOpen = false;
+                SaveGame(false);
+                ShowToast("퀘스트 완료! 보상 +" + SoldierQuestRewardGold + " Gold");
+            }
+        }
+
+        public void NotifyMonsterKilled(MonsterController monster)
+        {
+            if (monster == null)
+            {
+                return;
+            }
+
+            if (monster.IsBoss && !_isEndingScreenOpen && _endingTriggerDelayTimer <= 0f)
+            {
+                StageManager stageManager = FindAnyObjectByType<StageManager>();
+                if (stageManager != null)
+                {
+                    stageManager.MarkCurrentStageCleared();
+                }
+                SaveGame(false);
+                _endingTriggerDelayTimer = 1.35f;
+                return;
+            }
+
+            if (_soldierQuestState != SoldierQuestState.InProgress)
+            {
+                return;
+            }
+
+            bool isStage2Monster = monster.transform.parent != null && monster.transform.parent.name == "Stage2Props";
+            if (!isStage2Monster)
+            {
+                StageManager stageManager = FindAnyObjectByType<StageManager>();
+                if (stageManager != null && stageManager.CurrentStage == 1)
+                {
+                    isStage2Monster = true;
+                }
+            }
+
+            if (isStage2Monster && _soldierQuestKillCount < SoldierQuestTargetCount)
+            {
+                _soldierQuestKillCount++;
+                SaveGame(false);
             }
         }
 
@@ -906,6 +1361,7 @@ namespace GodOfPickaxe
             if (_ownedWeapons[index])
             {
                 EquipShopWeapon(index);
+                SaveGame(false);
                 _shopStatusMessage = "[" + item.WeaponName + "] 장착 완료! (공격력 " + item.AttackPower + ")";
                 _activeDialogue = "오호, [" + item.WeaponName + "]을(를) 다시 들었군!\n자네 손에 착 감기는 게 아주 든든하네!";
                 return;
@@ -921,6 +1377,7 @@ namespace GodOfPickaxe
             _gold -= item.PriceGold;
             _ownedWeapons[index] = true;
             EquipShopWeapon(index);
+            SaveGame(false);
             _shopStatusMessage = "[" + item.WeaponName + "] 구매 및 장착 성공! A키로 휘둘러 보세요!";
             _activeDialogue = "허허, 보는 눈이 있군! 내가 심혈을 기울여 벼려낸 [" + item.WeaponName + "]일세!\n나가서 A키로 마음껏 휘둘러 보게!";
         }
@@ -953,6 +1410,7 @@ namespace GodOfPickaxe
             _gold -= item.PriceGold;
             _potionCounts[index]++;
             RefreshHudStrings();
+            SaveGame(false);
             _shopStatusMessage = "[" + item.PotionName + "] 구매 완료! (보유: " + _potionCounts[index] + "개) — [" + (index + 1) + "]키로 사용";
             _activeDialogue = "고맙네! [" + item.PotionName + "]을(를) 잘 챙겨 두었네.\n전투 중 언제든 [" + (index + 1) + "]키를 눌러 마시면 된다네!";
         }
@@ -968,7 +1426,6 @@ namespace GodOfPickaxe
             PotionShopItem item = _merchantPotions[index];
             if (_potionCounts[index] <= 0)
             {
-                ShowToast("[" + item.PotionName + "] 보유한 물약이 없습니다! 상인에게 구매하세요.");
                 return false;
             }
 
@@ -977,13 +1434,10 @@ namespace GodOfPickaxe
                 case PotionType.Heal:
                     if (_currentHp >= _maxHp)
                     {
-                        ShowToast("이미 체력이 가득 차 있습니다! (HP " + _currentHp + "/" + _maxHp + ")");
                         return false;
                     }
                     _potionCounts[index]--;
-                    int beforeHp = _currentHp;
                     Heal(item.EffectValue);
-                    ShowToast(item.PotionName + " 사용! HP +" + (_currentHp - beforeHp));
                     break;
 
                 case PotionType.SpeedBoost:
@@ -991,7 +1445,6 @@ namespace GodOfPickaxe
                     _speedBuffMultiplier = 1f + (item.EffectValue * 0.01f);
                     _speedBuffRemaining = item.DurationSeconds;
                     _lastSpeedBuffSec = -1;
-                    ShowToast(item.PotionName + " 사용! " + Mathf.CeilToInt(item.DurationSeconds) + "초간 이동속도 +" + item.EffectValue + "%");
                     break;
 
                 case PotionType.DefenseBoost:
@@ -999,7 +1452,6 @@ namespace GodOfPickaxe
                     _defenseBuffBonus = item.EffectValue;
                     _defenseBuffRemaining = item.DurationSeconds;
                     _lastDefenseBuffSec = -1;
-                    ShowToast(item.PotionName + " 사용! " + Mathf.CeilToInt(item.DurationSeconds) + "초간 방어력 +" + item.EffectValue);
                     break;
             }
 
@@ -1058,7 +1510,7 @@ namespace GodOfPickaxe
             for (int i = 0; i < count; i++)
             {
                 Collider2D col = _hitBuffer[i];
-                if (col != null && col.TryGetComponent(out MonsterController monster) && !monster.IsDead)
+                if (col != null && col.TryGetComponent(out MonsterController monster) && !monster.IsDead && !monster.IsInvincible)
                 {
                     float dx = (monster.transform.position.x - transform.position.x) * _facingDirection;
                     if (dx < -0.15f || dx > clampedReach + 0.30f)
@@ -1090,6 +1542,12 @@ namespace GodOfPickaxe
         {
             if (rawDamage <= 0 || IsDead)
             {
+                return 0;
+            }
+
+            if (IsUsingSpecialSkill)
+            {
+                _lastWasParried = false;
                 return 0;
             }
 
@@ -1142,7 +1600,7 @@ namespace GodOfPickaxe
 
         public void ApplyKnockback(int direction, float speed = 9.5f, float upwardBoost = 3.2f)
         {
-            if (IsDead || _isParryCountering)
+            if (IsDead || _isParryCountering || IsUsingSpecialSkill)
             {
                 return;
             }
@@ -1173,7 +1631,7 @@ namespace GodOfPickaxe
             _buffAnimTimer = 0f;
             _isParryCountering = true;
             _parryCounterTimer = _parryCounterDuration;
-            _pickaxeGauge = Mathf.Clamp01(_pickaxeGauge + (fromEnemyHit ? 0.15f : 0.06f));
+            _pickaxeGauge = Mathf.Clamp01(_pickaxeGauge + (fromEnemyHit ? 0.15f : 0.04f));
 
             if (_animator != null)
             {
@@ -1455,20 +1913,36 @@ namespace GodOfPickaxe
 
             if (keyboard.qKey.wasPressedThisFrame)
             {
-                TriggerSpecialSkill(AnimHeavyAttack1Hash, 1.05f);
+                TryTriggerSpecialSkill(AnimHeavyAttack1Hash, 1.05f, 0.30f);
             }
             else if (keyboard.wKey.wasPressedThisFrame)
             {
-                TriggerSpecialSkill(AnimHeavyAttack2Hash, 0.45f);
+                TryTriggerSpecialSkill(AnimHeavyAttack2Hash, 0.45f, 0.30f);
             }
             else if (keyboard.eKey.wasPressedThisFrame)
             {
-                TriggerSpecialSkill(AnimHeavyAttack3Hash, 0.72f);
+                TryTriggerSpecialSkill(AnimHeavyAttack3Hash, 0.72f, 0.30f);
             }
             else if (keyboard.rKey.wasPressedThisFrame)
             {
-                TriggerSpecialSkill(AnimWeaponArtHash, 1.94f);
+                TryTriggerSpecialSkill(AnimWeaponArtHash, 1.94f, 0.70f);
             }
+        }
+
+        private void TryTriggerSpecialSkill(int animHash, float duration, float gaugeCost)
+        {
+            if (IsDead)
+            {
+                return;
+            }
+
+            if (_pickaxeGauge + 0.0001f < gaugeCost)
+            {
+                return;
+            }
+
+            _pickaxeGauge = Mathf.Clamp01(_pickaxeGauge - gaugeCost);
+            TriggerSpecialSkill(animHash, duration);
         }
 
         public void TriggerSpecialSkill(int animHash, float duration)
@@ -1517,11 +1991,13 @@ namespace GodOfPickaxe
             }
             else if (animHash == AnimWeaponArtHash)
             {
-                int hit12Dmg = _currentAttackPower;
-                int finisherDmg = Mathf.RoundToInt(_currentAttackPower * 1.5f);
-                SchedulePendingHit(0.35f, 2.05f, hit12Dmg, 0.075f, 0.09f, 0.12f, false);
-                SchedulePendingHit(0.82f, 2.05f, hit12Dmg, 0.085f, 0.11f, 0.14f, false);
-                SchedulePendingHit(1.28f, 2.15f, finisherDmg, 0.14f, 0.17f, 0.22f, false);
+                int totalDmg = Mathf.RoundToInt(_currentAttackPower * 3.5f);
+                int hitDmg = Mathf.Max(1, Mathf.RoundToInt(_currentAttackPower * 0.7f));
+                int finisherDmg = Mathf.Max(1, totalDmg - hitDmg * 3);
+                SchedulePendingHit(0.17f, 2.05f, hitDmg, 0.075f, 0.09f, 0.12f, false);
+                SchedulePendingHit(0.56f, 2.05f, hitDmg, 0.080f, 0.10f, 0.13f, false);
+                SchedulePendingHit(0.83f, 2.05f, hitDmg, 0.085f, 0.11f, 0.14f, false);
+                SchedulePendingHit(1.50f, 2.15f, finisherDmg, 0.14f, 0.17f, 0.22f, false);
             }
             else
             {
@@ -1595,6 +2071,7 @@ namespace GodOfPickaxe
             {
                 _isShopOpen = false;
                 _isShowingDialogue = false;
+                _isQuestDialogueOpen = false;
                 return;
             }
 
@@ -1611,6 +2088,7 @@ namespace GodOfPickaxe
 
             _activeSpeaker = _currentZone.SpeakerName;
             _activeDialogue = _currentZone.DialogueText;
+            _isQuestDialogueOpen = false;
 
             if (_currentZone.Type == ZoneType.Blacksmith)
             {
@@ -1631,6 +2109,36 @@ namespace GodOfPickaxe
                 _isShopOpen = true;
                 _isShowingDialogue = true;
                 _shopStatusMessage = "원하는 물약을 구매하세요";
+            }
+            else if (_currentZone.Type == ZoneType.QuestNpc)
+            {
+                _activePortrait = _currentZone.DialoguePortrait != null
+                    ? _currentZone.DialoguePortrait
+                    : _soldierDialoguePortrait;
+                _isShopOpen = false;
+                _isShowingDialogue = true;
+                _isQuestDialogueOpen = true;
+                _shopStatusMessage = "의뢰: 다친 병사의 복수";
+
+                if (_soldierQuestState == SoldierQuestState.NotAccepted)
+                {
+                    _activeDialogue = "쥐와 슬라임 때문에 다리를 잃었어...\n복수를 위해서 쥐와 슬라임 5마리를 잡아줘.";
+                }
+                else if (_soldierQuestState == SoldierQuestState.InProgress)
+                {
+                    if (_soldierQuestKillCount >= SoldierQuestTargetCount)
+                    {
+                        _activeDialogue = "쥐와 슬라임 5마리를 다 잡았군! 이제 한을 풀었어...\n고맙네, 보답으로 " + SoldierQuestRewardGold + " Gold를 받아주게!";
+                    }
+                    else
+                    {
+                        _activeDialogue = "쥐와 슬라임을 아직 다 잡지 못했군... (" + SoldierQuestTargetCount + "/" + _soldierQuestKillCount + ")\n복수를 위해서 쥐와 슬라임 5마리를 잡아줘.";
+                    }
+                }
+                else
+                {
+                    _activeDialogue = "자네 덕분에 쥐와 슬라임에게 복수했어. 정말 고맙네!";
+                }
             }
             else
             {
@@ -1829,6 +2337,7 @@ namespace GodOfPickaxe
                 _currentZone = null;
                 _isShowingDialogue = false;
                 _isShopOpen = false;
+                _isQuestDialogueOpen = false;
             }
         }
 
@@ -1876,6 +2385,7 @@ namespace GodOfPickaxe
 
             if (_dialogueTextStyle == null)
             {
+                Color dTextColor = new Color(0.96f, 0.94f, 0.88f, 1f);
                 _dialogueTextStyle = new GUIStyle(GUI.skin.label)
                 {
                     fontSize = 19,
@@ -1883,18 +2393,25 @@ namespace GodOfPickaxe
                     alignment = TextAnchor.MiddleCenter,
                     wordWrap = true
                 };
-                _dialogueTextStyle.normal.textColor = new Color(0.96f, 0.94f, 0.88f, 1f);
+                _dialogueTextStyle.normal.textColor = dTextColor;
+                _dialogueTextStyle.hover.textColor = dTextColor;
+                _dialogueTextStyle.active.textColor = dTextColor;
+                _dialogueTextStyle.focused.textColor = dTextColor;
             }
 
             if (_promptStyle == null)
             {
+                Color promptColor = new Color(1f, 0.92f, 0.4f, 1f);
                 _promptStyle = new GUIStyle(GUI.skin.label)
                 {
                     fontSize = 15,
                     fontStyle = FontStyle.Bold,
                     alignment = TextAnchor.MiddleCenter
                 };
-                _promptStyle.normal.textColor = new Color(1f, 0.92f, 0.4f, 1f);
+                _promptStyle.normal.textColor = promptColor;
+                _promptStyle.hover.textColor = promptColor;
+                _promptStyle.active.textColor = promptColor;
+                _promptStyle.focused.textColor = promptColor;
             }
 
             if (_shopTitleStyle == null)
@@ -2026,6 +2543,20 @@ namespace GodOfPickaxe
             float vw = Screen.width / uiScale;
             float vh = Screen.height / uiScale;
 
+            if (_isTitleScreenOpen)
+            {
+                DrawTitleScreen(vw, vh);
+                GUI.matrix = prevMatrix;
+                return;
+            }
+
+            if (_isEndingScreenOpen)
+            {
+                DrawEndingScreen(vw, vh);
+                GUI.matrix = prevMatrix;
+                return;
+            }
+
             // 1. Top-Left HUD Panel (HP + Gold: 숫자)
             DrawRect(new Rect(14f, 12f, 412f, 74f), new Color(0.08f, 0.09f, 0.12f, 0.86f));
             GUI.Label(new Rect(24f, 16f, 80f, 26f), "HP", _hudLabelStyle);
@@ -2034,6 +2565,26 @@ namespace GodOfPickaxe
             DrawRect(new Rect(66f, 22f, 340f * hpRatio, 14f), new Color(0.85f, 0.18f, 0.18f, 1f));
 
             GUI.Label(new Rect(24f, 48f, 384f, 26f), _cachedGoldText, _hudLabelStyle);
+
+            // 1-A. Quest Progress Tracker right underneath the HP/Gold Status Panel
+            if (_soldierQuestState == SoldierQuestState.InProgress)
+            {
+                Rect qRect = new Rect(14f, 92f, 412f, 34f);
+                bool readyToComplete = _soldierQuestKillCount >= SoldierQuestTargetCount;
+                Color qBorder = readyToComplete
+                    ? new Color(0.95f, 0.78f, 0.25f, 0.96f)
+                    : new Color(0.02f, 0.02f, 0.03f, 0.96f);
+                DrawRect(new Rect(qRect.x - 2f, qRect.y - 2f, qRect.width + 4f, qRect.height + 4f), qBorder);
+                DrawRect(qRect, new Color(0.08f, 0.09f, 0.12f, 0.88f));
+
+                string questText = readyToComplete
+                    ? "퀘스트: 쥐와 슬라임 처치  " + SoldierQuestTargetCount + "/" + _soldierQuestKillCount + " (완료)"
+                    : "퀘스트: 쥐와 슬라임 처치  " + SoldierQuestTargetCount + "/" + _soldierQuestKillCount;
+                Color prevColor = GUI.color;
+                GUI.color = readyToComplete ? new Color(1f, 0.88f, 0.35f, 1f) : new Color(0.96f, 0.95f, 0.88f, 1f);
+                GUI.Label(new Rect(24f, 95f, 392f, 28f), questText, _hudLabelStyle);
+                GUI.color = prevColor;
+            }
 
             // 1-B. Top-Right Potion Quickslots [1] [2] [3]
             if (_merchantPotions != null && _merchantPotions.Length > 0)
@@ -2057,13 +2608,17 @@ namespace GodOfPickaxe
             }
 
             // 2. Floating Overhead Interaction Prompt when standing near Blacksmith / Merchant / NPC
-            if (!IsDead && _currentZone != null && !_isShopOpen && !_isShowingDialogue)
+            if (!IsDead && _currentZone != null && !_isShopOpen && !_isShowingDialogue && !_isPauseMenuOpen)
             {
                 DrawOverheadZonePrompt(_currentZone, uiScale);
             }
 
             // 3. NPC Portrait + Dialogue Box + Shop Modal (Blacksmith Weapon Shop OR Merchant Potion Shop)
-            if (!IsDead && _isShopOpen)
+            if (!IsDead && _isPauseMenuOpen)
+            {
+                DrawPauseSaveMenuModal(vw, vh);
+            }
+            else if (!IsDead && _isShopOpen)
             {
                 if (_activeShopType == ZoneType.Shop && _merchantPotions != null && _merchantPotions.Length > 0)
                 {
@@ -2076,7 +2631,14 @@ namespace GodOfPickaxe
             }
             else if (!IsDead && _isShowingDialogue)
             {
-                DrawSimpleNpcDialogueModal(vw, vh);
+                if (_isQuestDialogueOpen)
+                {
+                    DrawSoldierQuestModal(vw, vh);
+                }
+                else
+                {
+                    DrawSimpleNpcDialogueModal(vw, vh);
+                }
             }
 
             // 4. Bottom Skill / Controls Footer Bar
@@ -2084,7 +2646,10 @@ namespace GodOfPickaxe
             GUI.Label(new Rect(24f, vh - 42f, 80f, 28f), "SKILL", _hudLabelStyle);
             DrawRect(new Rect(96f, vh - 34f, 240f, 14f), new Color(0.25f, 0.25f, 0.3f, 1f));
             DrawRect(new Rect(96f, vh - 34f, 240f * _pickaxeGauge, 14f), new Color(0.95f, 0.68f, 0.18f, 1f));
-            GUI.Label(new Rect(350f, vh - 46f, vw - 364f, 36f), "이동: ←/→ | 점프: ↑ | 공격: A | 방어: S | 스킬: Q/W/E/R | 대화: F | 물약: 1/2/3", _promptStyle);
+            // 30%(Q/W/E) · 70%(R) 눈금선 표시
+            DrawRect(new Rect(96f + 240f * 0.30f, vh - 34f, 1.5f, 14f), new Color(0.08f, 0.08f, 0.10f, 0.85f));
+            DrawRect(new Rect(96f + 240f * 0.70f, vh - 34f, 1.5f, 14f), new Color(0.08f, 0.08f, 0.10f, 0.85f));
+            GUI.Label(new Rect(350f, vh - 46f, vw - 364f, 36f), "이동: ←/→ | 점프: ↑ | 공격: A | 방어: S | 스킬: Q/W/E/R | 대화: F | 물약: 1/2/3 | 저장/메뉴: ESC", _promptStyle);
 
             GUI.matrix = prevMatrix;
         }
@@ -2145,7 +2710,7 @@ namespace GodOfPickaxe
         private void DrawActiveBuffBadges()
         {
             float bx = 14f;
-            float by = 94f;
+            float by = _soldierQuestState == SoldierQuestState.InProgress ? 134f : 94f;
             float badgeW = 192f;
             float badgeH = 30f;
 
@@ -2200,7 +2765,8 @@ namespace GodOfPickaxe
             out float rightX,
             out float rightW,
             out float shopY,
-            out float shopH)
+            out float shopH,
+            bool showLowerPanel = true)
         {
             DrawRect(new Rect(0f, 0f, vw, vh - 56f), new Color(0.03f, 0.03f, 0.05f, 0.62f));
 
@@ -2234,25 +2800,30 @@ namespace GodOfPickaxe
 
             rightX = startX + portraitW + gap;
             rightW = totalW - portraitW - gap;
-            float dialogueH = 92f;
-            shopY = startY + dialogueH + 12f;
+            float dialogueH = showLowerPanel ? 108f : 152f;
+            float dialogueY = showLowerPanel ? startY : (startY + totalH - dialogueH);
+            shopY = dialogueY + dialogueH + 12f;
             shopH = totalH - dialogueH - 12f;
 
-            DrawRect(new Rect(rightX - 3f, startY - 3f, rightW + 6f, dialogueH + 6f), new Color(0.02f, 0.02f, 0.03f, 0.98f));
-            DrawRect(new Rect(rightX, startY, rightW, dialogueH), new Color(0.11f, 0.12f, 0.16f, 0.97f));
+            DrawRect(new Rect(rightX - 3f, dialogueY - 3f, rightW + 6f, dialogueH + 6f), new Color(0.02f, 0.02f, 0.03f, 0.98f));
+            DrawRect(new Rect(rightX, dialogueY, rightW, dialogueH), new Color(0.11f, 0.12f, 0.16f, 0.97f));
 
-            GUI.Label(new Rect(rightX + 22f, startY + 10f, rightW - 170f, dialogueH - 20f), _activeDialogue, _dialogueBodyStyle);
+            GUI.Label(new Rect(rightX + 22f, dialogueY + 10f, rightW - 178f, dialogueH - 20f), _activeDialogue, _dialogueBodyStyle);
 
-            if (GUI.Button(new Rect(rightX + rightW - 140f, startY + 12f, 128f, 34f), "닫기 [F/ESC]", _shopButtonStyle))
+            if (GUI.Button(new Rect(rightX + rightW - 148f, dialogueY + 12f, 136f, 34f), "닫기 [F/ESC]", _shopButtonStyle))
             {
                 _isShopOpen = false;
                 _isShowingDialogue = false;
+                _isQuestDialogueOpen = false;
             }
 
-            DrawRect(new Rect(rightX - 3f, shopY - 3f, rightW + 6f, shopH + 6f), new Color(0.02f, 0.02f, 0.03f, 0.98f));
-            DrawRect(new Rect(rightX, shopY, rightW, shopH), new Color(0.11f, 0.12f, 0.16f, 0.97f));
+            if (showLowerPanel)
+            {
+                DrawRect(new Rect(rightX - 3f, shopY - 3f, rightW + 6f, shopH + 6f), new Color(0.02f, 0.02f, 0.03f, 0.98f));
+                DrawRect(new Rect(rightX, shopY, rightW, shopH), new Color(0.11f, 0.12f, 0.16f, 0.97f));
 
-            GUI.Label(new Rect(rightX + 12f, shopY + 10f, rightW - 24f, 28f), _shopStatusMessage, _dialogueTextStyle);
+                GUI.Label(new Rect(rightX + 12f, shopY + 10f, rightW - 24f, 28f), _shopStatusMessage, _dialogueTextStyle);
+            }
         }
 
         private void DrawBlacksmithShopModal(float vw, float vh)
@@ -2261,7 +2832,7 @@ namespace GodOfPickaxe
                 vw,
                 vh,
                 _blacksmithDialoguePortrait,
-                new Rect(0.18f, 0.0f, 0.64f, 0.94f),
+                new Rect(0f, 0f, 1f, 1f),
                 out float rightX,
                 out float rightW,
                 out float shopY,
@@ -2311,7 +2882,7 @@ namespace GodOfPickaxe
                 vw,
                 vh,
                 _merchantDialoguePortrait,
-                new Rect(0.17f, 0.0f, 0.66f, 0.96f),
+                new Rect(0f, 0f, 1f, 1f),
                 out float rightX,
                 out float rightW,
                 out float shopY,
@@ -2350,10 +2921,90 @@ namespace GodOfPickaxe
             }
         }
 
+        private void DrawSoldierQuestModal(float vw, float vh)
+        {
+            bool showQuestPanel = _soldierQuestState != SoldierQuestState.Completed;
+
+            DrawModalPortraitAndDialogue(
+                vw,
+                vh,
+                _soldierDialoguePortrait,
+                new Rect(0f, 0f, 1f, 1f),
+                out float rightX,
+                out float rightW,
+                out float shopY,
+                out float shopH,
+                showQuestPanel);
+
+            if (!showQuestPanel)
+            {
+                return;
+            }
+
+            float cardX = rightX + 18f;
+            float cardY = shopY + 48f;
+            float cardW = rightW - 36f;
+            float cardH = shopH - 64f;
+
+            DrawRect(new Rect(cardX, cardY, cardW, cardH), new Color(0.16f, 0.18f, 0.23f, 0.96f));
+
+            string statusLine;
+            if (_soldierQuestState == SoldierQuestState.NotAccepted)
+            {
+                statusLine = "상태: 수락 대기";
+            }
+            else if (_soldierQuestState == SoldierQuestState.InProgress)
+            {
+                statusLine = _soldierQuestKillCount >= SoldierQuestTargetCount
+                    ? "진행도: " + SoldierQuestTargetCount + "/" + _soldierQuestKillCount + " (완료)"
+                    : "진행도: " + SoldierQuestTargetCount + "/" + _soldierQuestKillCount;
+            }
+            else
+            {
+                statusLine = "상태: 완료됨";
+            }
+
+            string questBody =
+                "목표: Stage 2 (안개 늪) 쥐와 슬라임 5마리 처치\n\n" +
+                statusLine + "\n\n" +
+                "보상: " + SoldierQuestRewardGold + " Gold";
+
+            GUI.Label(new Rect(cardX + 24f, cardY + 26f, cardW - 48f, cardH - 102f), questBody, _dialogueTextStyle);
+
+            if (_soldierQuestState == SoldierQuestState.NotAccepted)
+            {
+                float btnW = 240f;
+                float btnH = 42f;
+                if (GUI.Button(new Rect(cardX + (cardW - btnW) * 0.5f, cardY + cardH - btnH - 22f, btnW, btnH), "퀘스트 수락 [Enter]", _shopButtonStyle))
+                {
+                    AcceptSoldierQuest();
+                }
+            }
+            else if (_soldierQuestState == SoldierQuestState.InProgress && _soldierQuestKillCount >= SoldierQuestTargetCount)
+            {
+                float btnW = 280f;
+                float btnH = 42f;
+                if (GUI.Button(new Rect(cardX + (cardW - btnW) * 0.5f, cardY + cardH - btnH - 22f, btnW, btnH), "퀘스트 완료 (+600G) [Enter]", _shopButtonStyle))
+                {
+                    CompleteSoldierQuest();
+                }
+            }
+            else
+            {
+                float btnW = 200f;
+                float btnH = 40f;
+                if (GUI.Button(new Rect(cardX + (cardW - btnW) * 0.5f, cardY + cardH - btnH - 22f, btnW, btnH), "닫기 [F/ESC]", _shopButtonStyle))
+                {
+                    _isShowingDialogue = false;
+                    _isQuestDialogueOpen = false;
+                }
+            }
+        }
+
         private void DrawSimpleNpcDialogueModal(float vw, float vh)
         {
             float boxW = Mathf.Min(780f, vw - 40f);
-            float boxH = 170f;
+            float boxH = 178f;
             float boxX = (vw - boxW) * 0.5f;
             float boxY = vh - 56f - boxH - 20f;
 
@@ -2363,16 +3014,314 @@ namespace GodOfPickaxe
             float textX = boxX + 20f;
             if (_activePortrait != null && _activePortrait.texture != null)
             {
-                GUI.DrawTexture(new Rect(boxX + 12f, boxY + 12f, 140f, boxH - 24f), _activePortrait.texture, ScaleMode.ScaleToFit, true);
-                textX = boxX + 168f;
+                Texture tex = _activePortrait.texture;
+                Rect r = _activePortrait.rect;
+                Rect uv = new Rect(
+                    r.x / Mathf.Max(1f, tex.width),
+                    r.y / Mathf.Max(1f, tex.height),
+                    r.width / Mathf.Max(1f, tex.width),
+                    r.height / Mathf.Max(1f, tex.height));
+                DrawCroppedTexture(new Rect(boxX + 16f, boxY + 14f, 128f, boxH - 28f), tex, uv);
+                textX = boxX + 160f;
             }
 
-            GUI.Label(new Rect(textX, boxY + 14f, boxW - (textX - boxX) - 120f, 28f), _activeSpeaker, _dialogueSpeakerStyle);
-            GUI.Label(new Rect(textX, boxY + 48f, boxW - (textX - boxX) - 24f, boxH - 60f), _activeDialogue, _dialogueBodyStyle);
+            GUI.Label(new Rect(textX, boxY + 14f, boxW - (textX - boxX) - 160f, 28f), _activeSpeaker, _dialogueSpeakerStyle);
+            GUI.Label(new Rect(textX, boxY + 46f, boxW - (textX - boxX) - 24f, boxH - 96f), _activeDialogue, _dialogueBodyStyle);
 
-            if (GUI.Button(new Rect(boxX + boxW - 114f, boxY + 12f, 102f, 30f), "닫기 [F/ESC]", _shopButtonStyle))
+            if (GUI.Button(new Rect(boxX + boxW - 148f, boxY + 12f, 136f, 34f), "닫기 [F/ESC]", _shopButtonStyle))
             {
                 _isShowingDialogue = false;
+                _isQuestDialogueOpen = false;
+            }
+
+            if (_isQuestDialogueOpen)
+            {
+                if (_soldierQuestState == SoldierQuestState.NotAccepted)
+                {
+                    if (GUI.Button(new Rect(boxX + boxW - 228f, boxY + boxH - 48f, 216f, 38f), "퀘스트 수락 [Enter]", _shopButtonStyle))
+                    {
+                        AcceptSoldierQuest();
+                    }
+                }
+                else if (_soldierQuestState == SoldierQuestState.InProgress && _soldierQuestKillCount >= SoldierQuestTargetCount)
+                {
+                    if (GUI.Button(new Rect(boxX + boxW - 276f, boxY + boxH - 48f, 264f, 38f), "퀘스트 완료 (+600G) [Enter]", _shopButtonStyle))
+                    {
+                        CompleteSoldierQuest();
+                    }
+                }
+            }
+        }
+
+        private void HandleTitleScreenKeyboard(Keyboard keyboard)
+        {
+            if (keyboard.upArrowKey.wasPressedThisFrame)
+            {
+                _titleSelectedIndex = (_titleSelectedIndex + 2) % 3;
+                if (_titleSelectedIndex == 0 && !_hasTitleSavePreview)
+                {
+                    _titleSelectedIndex = 2;
+                }
+            }
+            else if (keyboard.downArrowKey.wasPressedThisFrame)
+            {
+                _titleSelectedIndex = (_titleSelectedIndex + 1) % 3;
+                if (_titleSelectedIndex == 0 && !_hasTitleSavePreview)
+                {
+                    _titleSelectedIndex = 1;
+                }
+            }
+            else if (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame)
+            {
+                if (_titleSelectedIndex == 0 && _hasTitleSavePreview)
+                {
+                    StartContinueFromTitle();
+                }
+                else if (_titleSelectedIndex == 1)
+                {
+                    StartNewGameFromTitle();
+                }
+                else if (_titleSelectedIndex == 2)
+                {
+                    QuitApplication();
+                }
+            }
+        }
+
+        private void DrawTitleScreen(float vw, float vh)
+        {
+            if (_titleMainStyle == null)
+            {
+                Color titleColor = new Color(0.98f, 0.92f, 0.76f, 1f);
+                _titleMainStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 54,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.MiddleCenter
+                };
+                _titleMainStyle.normal.textColor = titleColor;
+                _titleMainStyle.hover.textColor = titleColor;
+                _titleMainStyle.active.textColor = titleColor;
+                _titleMainStyle.focused.textColor = titleColor;
+            }
+            if (_titleSubStyle == null)
+            {
+                Color subColor = new Color(0.84f, 0.72f, 0.44f, 0.95f);
+                _titleSubStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 15,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.MiddleCenter
+                };
+                _titleSubStyle.normal.textColor = subColor;
+                _titleSubStyle.hover.textColor = subColor;
+                _titleSubStyle.active.textColor = subColor;
+                _titleSubStyle.focused.textColor = subColor;
+            }
+            if (_titleBtnStyle == null)
+            {
+                _titleBtnStyle = new GUIStyle(GUI.skin.button)
+                {
+                    fontSize = 20,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.MiddleCenter
+                };
+            }
+
+            // Solid pure black background
+            DrawRect(new Rect(0f, 0f, vw, vh), Color.black);
+
+            // Title Header
+            float titleW = 680f;
+            float titleX = (vw - titleW) * 0.5f;
+            float titleY = vh * 0.17f;
+
+            DrawRect(new Rect(titleX + 120f, titleY - 12f, titleW - 240f, 2f), new Color(0.85f, 0.68f, 0.30f, 0.85f));
+            DrawRect(new Rect(titleX + 120f, titleY + 104f, titleW - 240f, 2f), new Color(0.85f, 0.68f, 0.30f, 0.85f));
+
+            GUI.Label(new Rect(titleX, titleY, titleW, 72f), _gameTitle, _titleMainStyle);
+            GUI.Label(new Rect(titleX, titleY + 72f, titleW, 26f), _gameSubtitle, _titleSubStyle);
+
+            // Menu Box (이어하기 / 새로 시작하기 / 게임 종료)
+            float panelW = 360f;
+            float panelH = 228f;
+            float px = (vw - panelW) * 0.5f;
+            float py = titleY + 138f;
+
+            DrawRect(new Rect(px - 3f, py - 3f, panelW + 6f, panelH + 6f), new Color(0.55f, 0.42f, 0.18f, 0.90f));
+            DrawRect(new Rect(px, py, panelW, panelH), new Color(0.08f, 0.09f, 0.13f, 0.94f));
+
+            float btnW = panelW - 56f;
+            float btnH = 50f;
+            float btnX = px + 28f;
+            float startY = py + 24f;
+            float gap = 15f;
+
+            // 1. 이어하기
+            Rect continueRect = new Rect(btnX, startY, btnW, btnH);
+            if (_titleSelectedIndex == 0 && _hasTitleSavePreview)
+            {
+                DrawRect(new Rect(continueRect.x - 3f, continueRect.y - 3f, continueRect.width + 6f, continueRect.height + 6f), new Color(0.96f, 0.78f, 0.28f, 1f));
+            }
+            bool prevEnabled = GUI.enabled;
+            GUI.enabled = _hasTitleSavePreview;
+            string continueLabel = _hasTitleSavePreview ? "이어하기" : "이어하기 (저장 없음)";
+            if (GUI.Button(continueRect, continueLabel, _titleBtnStyle))
+            {
+                StartContinueFromTitle();
+            }
+            GUI.enabled = prevEnabled;
+
+            // 2. 새로 시작하기
+            Rect newGameRect = new Rect(btnX, startY + (btnH + gap), btnW, btnH);
+            if (_titleSelectedIndex == 1)
+            {
+                DrawRect(new Rect(newGameRect.x - 3f, newGameRect.y - 3f, newGameRect.width + 6f, newGameRect.height + 6f), new Color(0.96f, 0.78f, 0.28f, 1f));
+            }
+            if (GUI.Button(newGameRect, "새로 시작하기", _titleBtnStyle))
+            {
+                StartNewGameFromTitle();
+            }
+
+            // 3. 게임 종료
+            Rect quitRect = new Rect(btnX, startY + (btnH + gap) * 2f, btnW, btnH);
+            if (_titleSelectedIndex == 2)
+            {
+                DrawRect(new Rect(quitRect.x - 3f, quitRect.y - 3f, quitRect.width + 6f, quitRect.height + 6f), new Color(0.96f, 0.78f, 0.28f, 1f));
+            }
+            if (GUI.Button(quitRect, "게임 종료", _titleBtnStyle))
+            {
+                QuitApplication();
+            }
+
+            // Save data summary line below menu
+            GUI.Label(new Rect((vw - 680f) * 0.5f, py + panelH + 14f, 680f, 26f), _titleSavePreviewText, _promptStyle);
+
+            // Bottom Controls Hint
+            GUI.Label(new Rect(0f, vh - 46f, vw, 30f), "선택: ↑/↓  |  확인: Enter / 클릭", _promptStyle);
+        }
+
+        private void DrawEndingScreen(float vw, float vh)
+        {
+            if (_titleMainStyle == null)
+            {
+                Color titleColor = new Color(0.98f, 0.92f, 0.76f, 1f);
+                _titleMainStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 54,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.MiddleCenter
+                };
+                _titleMainStyle.normal.textColor = titleColor;
+                _titleMainStyle.hover.textColor = titleColor;
+                _titleMainStyle.active.textColor = titleColor;
+                _titleMainStyle.focused.textColor = titleColor;
+            }
+            if (_titleSubStyle == null)
+            {
+                Color subColor = new Color(0.84f, 0.72f, 0.44f, 0.95f);
+                _titleSubStyle = new GUIStyle(GUI.skin.label)
+                {
+                    fontSize = 15,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.MiddleCenter
+                };
+                _titleSubStyle.normal.textColor = subColor;
+                _titleSubStyle.hover.textColor = subColor;
+                _titleSubStyle.active.textColor = subColor;
+                _titleSubStyle.focused.textColor = subColor;
+            }
+            if (_titleBtnStyle == null)
+            {
+                _titleBtnStyle = new GUIStyle(GUI.skin.button)
+                {
+                    fontSize = 20,
+                    fontStyle = FontStyle.Bold,
+                    alignment = TextAnchor.MiddleCenter
+                };
+            }
+
+            // Smooth fade into pure black ending screen
+            float a = Mathf.Clamp01(_endingFadeAlpha);
+            DrawRect(new Rect(0f, 0f, vw, vh), new Color(0f, 0f, 0f, a));
+
+            if (a < 0.25f)
+            {
+                return;
+            }
+
+            Color prevColor = GUI.color;
+            GUI.color = new Color(1f, 1f, 1f, Mathf.Clamp01((a - 0.25f) / 0.75f));
+
+            float boxW = 720f;
+            float boxX = (vw - boxW) * 0.5f;
+            float centerY = vh * 0.24f;
+
+            DrawRect(new Rect(boxX + 120f, centerY - 14f, boxW - 240f, 2f), new Color(0.85f, 0.68f, 0.30f, 0.9f));
+            GUI.Label(new Rect(boxX, centerY, boxW, 74f), "ENDING", _titleMainStyle);
+            GUI.Label(new Rect(boxX, centerY + 72f, boxW, 28f), "—  " + _gameTitle + "  클리어  —", _titleSubStyle);
+            DrawRect(new Rect(boxX + 120f, centerY + 110f, boxW - 240f, 2f), new Color(0.85f, 0.68f, 0.30f, 0.9f));
+
+            GUI.Label(
+                new Rect(boxX, centerY + 136f, boxW, 78f),
+                "죽음의 인도자를 쓰러뜨리고 어둠을 끝냈습니다.\n플레이해 주셔서 감사합니다!",
+                _dialogueTextStyle);
+
+            GUI.Label(
+                new Rect(boxX, centerY + 216f, boxW, 28f),
+                "최종 골드: " + _gold + " Gold  |  장착 무기: " + _currentWeaponName,
+                _promptStyle);
+
+            float btnW = 280f;
+            float btnH = 52f;
+            Rect btnRect = new Rect((vw - btnW) * 0.5f, centerY + 266f, btnW, btnH);
+            DrawRect(new Rect(btnRect.x - 3f, btnRect.y - 3f, btnRect.width + 6f, btnRect.height + 6f), new Color(0.96f, 0.78f, 0.28f, 1f));
+            if (GUI.Button(btnRect, "타이틀 화면으로 [Enter]", _titleBtnStyle))
+            {
+                OpenTitleScreen();
+            }
+
+            GUI.color = prevColor;
+        }
+
+        private void DrawPauseSaveMenuModal(float vw, float vh)
+        {
+            DrawRect(new Rect(0f, 0f, vw, vh - 56f), new Color(0.02f, 0.02f, 0.04f, 0.68f));
+
+            float panelW = 380f;
+            float panelH = 278f;
+            float px = (vw - panelW) * 0.5f;
+            float py = (vh - 56f - panelH) * 0.5f;
+
+            DrawRect(new Rect(px - 3f, py - 3f, panelW + 6f, panelH + 6f), new Color(0.02f, 0.02f, 0.03f, 0.98f));
+            DrawRect(new Rect(px, py, panelW, panelH), new Color(0.11f, 0.12f, 0.16f, 0.97f));
+
+            GUI.Label(new Rect(px + 16f, py + 16f, panelW - 32f, 30f), "게임 메뉴", _shopTitleStyle);
+
+            string saveInfo = !string.IsNullOrEmpty(_lastSavedAtText)
+                ? "마지막 저장: " + _lastSavedAtText
+                : (GameSaveSystem.HasSaveFile() ? "저장 파일이 존재합니다." : "아직 저장되지 않았습니다.");
+            GUI.Label(new Rect(px + 16f, py + 50f, panelW - 32f, 26f), saveInfo, _promptStyle);
+
+            float btnW = panelW - 72f;
+            float btnH = 46f;
+            float btnX = px + 36f;
+            float startY = py + 92f;
+            float gap = 14f;
+
+            if (GUI.Button(new Rect(btnX, startY, btnW, btnH), "계속하기 [ESC]", _shopButtonStyle))
+            {
+                SetPauseMenuOpen(false);
+            }
+
+            if (GUI.Button(new Rect(btnX, startY + (btnH + gap), btnW, btnH), "지금 저장하기 [F5]", _shopButtonStyle))
+            {
+                SaveGame(true);
+            }
+
+            if (GUI.Button(new Rect(btnX, startY + (btnH + gap) * 2f, btnW, btnH), "타이틀 화면으로", _shopButtonStyle))
+            {
+                OpenTitleScreen();
             }
         }
     }

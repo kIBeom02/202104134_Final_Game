@@ -438,6 +438,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 111868071}
   _idleFrames:
   - {fileID: 8793639957104055765, guid: 06bcc4d7ce9d91b4d957a1f2bb07f55b, type: 3}
@@ -1198,6 +1199,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 168368138}
   _idleFrames:
   - {fileID: 8793639957104055765, guid: 06bcc4d7ce9d91b4d957a1f2bb07f55b, type: 3}
@@ -1401,7 +1403,7 @@ MonoBehaviour:
   _speakerName: "\uB300\uC7A5\uC7A5\uC774"
   _dialogueText: "\uC5B4\uC11C \uC624\uAC8C! \uB9C8\uC74C\uC5D0 \uB4DC\uB294 \uBB34\uAE30\uB97C \uACE8\uB77C \uBCF4\uAC8C\uB098!"
   _promptMessage: "[F] \uB300\uC7A5\uC7A5\uC774 \uB300\uD654 / \uBB34\uAE30 \uC0C1\uC810"
-  _dialoguePortrait: {fileID: 21300000, guid: 27b543d6c498a0f4a9e7438ded42ffdb, type: 3}
+  _dialoguePortrait: {fileID: 21300000, guid: 13f3b70811857da479fbce6a63f48def, type: 3}
 --- !u!61 &172286950
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -1790,6 +1792,7 @@ MonoBehaviour:
   _townProps:
   - {fileID: 1087181781}
   - {fileID: 1988718819}
+  - {fileID: 230809920}
   _stage2PropsRoot: {fileID: 1621189974}
   _stage3PropsRoot: {fileID: 904802106}
   _stage4PropsRoot: {fileID: 1304092723}
@@ -1871,6 +1874,38 @@ BoxCollider2D:
   m_AutoTiling: 0
   m_Size: {x: 1.4, y: 4}
   m_EdgeRadius: 0
+--- !u!1 &230809920
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 230809921}
+  m_Layer: 0
+  m_Name: SoldierArea
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &230809921
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 230809920}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: -3.2, y: -1.75, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 1674997292}
+  m_Father: {fileID: 1768070777}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &247763942
 GameObject:
   m_ObjectHideFlags: 0
@@ -2012,7 +2047,7 @@ MonoBehaviour:
   _monsterName: "\uB2AA \uC2AC\uB77C\uC784"
   _maxHp: 60
   _attackPower: 18
-  _goldReward: 150
+  _goldReward: 100
   _moveSpeed: 1.5
   _patrolRadius: 1.6
   _aggroRange: 6.5
@@ -2032,6 +2067,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 257654993}
   _idleFrames:
   - {fileID: 8793639957104055765, guid: df6e574b84354394e8f320364f10d595, type: 3}
@@ -3017,7 +3053,7 @@ MonoBehaviour:
   _monsterName: "\uBC84\uC12F \uAD34\uBB3C"
   _maxHp: 216
   _attackPower: 21
-  _goldReward: 520
+  _goldReward: 350
   _moveSpeed: 1.55
   _patrolRadius: 2
   _aggroRange: 6.5
@@ -3045,6 +3081,7 @@ MonoBehaviour:
   - {fileID: 5293088307283036655, guid: 179f77b4a77508644bb0e4717e8add6a, type: 3}
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 437776057}
   _idleFrames:
   - {fileID: 4723107735738678597, guid: f8b30c2afe165d645b54d500a9c30862, type: 3}
@@ -4083,7 +4120,7 @@ MonoBehaviour:
   _monsterName: "\uD50C\uB77C\uC789 \uC544\uC774"
   _maxHp: 120
   _attackPower: 18
-  _goldReward: 360
+  _goldReward: 300
   _moveSpeed: 3.3
   _patrolRadius: 2.6
   _aggroRange: 8.2
@@ -4111,6 +4148,7 @@ MonoBehaviour:
   - {fileID: 5293088307283036655, guid: dd255f029b1eb1347b77fb335d97ea38, type: 3}
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 545067774}
   _idleFrames:
   - {fileID: -4795363162621231457, guid: 6d7cd4f7505dc674c891ca8946cfd98b, type: 3}
@@ -4399,7 +4437,7 @@ MonoBehaviour:
   _speakerName: "\uC0C1\uC778"
   _dialogueText: "\uC5B4\uC11C \uC624\uAC8C! \uB358\uC804\uC5D0 \uB4E4\uC5B4\uAC00\uAE30 \uC804\uC5D0 \uBB3C\uC57D\uBD80\uD130 \uCC59\uACA8 \uAC00\uC2DC\uAC8C!"
   _promptMessage: "[F] \uC0C1\uC778 \uB300\uD654 / \uBB3C\uC57D \uC0C1\uC810"
-  _dialoguePortrait: {fileID: 21300000, guid: 89655e6a9feaf2447a93f18eba754183, type: 3}
+  _dialoguePortrait: {fileID: 21300000, guid: 449c1109f22a15a459044c894e77b807, type: 3}
 --- !u!61 &604511230
 BoxCollider2D:
   m_ObjectHideFlags: 0
@@ -4437,8 +4475,8 @@ BoxCollider2D:
   m_Offset: {x: 0, y: 1.15}
   m_SpriteTilingProperty:
     border: {x: 0, y: 0, z: 0, w: 0}
-    pivot: {x: 0.4827586, y: 0.010416667}
-    oldSize: {x: 1.2083334, y: 2}
+    pivot: {x: 0.51, y: 0}
+    oldSize: {x: 2.0833333, y: 2.5}
     newSize: {x: 4.6458335, y: 2.5902777}
     adaptiveTilingThreshold: 0.5
     drawMode: 0
@@ -4495,9 +4533,9 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: 4
   m_MaskInteraction: 0
-  m_Sprite: {fileID: 4100001652960216000, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
+  m_Sprite: {fileID: 4300001216777998000, guid: fe59190eb34e382409bf411c0874b37e, type: 3}
   m_Color: {r: 1, g: 1, b: 1, a: 1}
-  m_FlipX: 0
+  m_FlipX: 1
   m_FlipY: 0
   m_DrawMode: 0
   m_Size: {x: 4.6458335, y: 2.5902777}
@@ -4515,50 +4553,38 @@ MonoBehaviour:
   m_GameObject: {fileID: 604511227}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 38b17adbdec74714fb241e8670d92d09, type: 3}
+  m_Script: {fileID: 11500000, guid: c2d5fe80580b2df4686e114a0a571348, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::GodOfPickaxe.HerbalistNpcAnimator
+  m_EditorClassIdentifier: Assembly-CSharp::GodOfPickaxe.MerchantNpcAnimator
   _spriteRenderer: {fileID: 604511231}
   _idleFrames:
-  - {fileID: 4100001652960216000, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100000086876275001, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100001479207666002, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100001249675689003, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100000672638612004, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100002056244743005, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100000490160802006, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100001075923139007, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100001296729856008, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100000269354085009, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100001588493469010, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100001588493470011, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100001588493467012, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100001588493468013, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100001588493465014, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
-  - {fileID: 4100001588493466015, guid: 19b19d1a394be824b8d53f9e4ae418b8, type: 3}
+  - {fileID: 4300001216777998000, guid: fe59190eb34e382409bf411c0874b37e, type: 3}
+  - {fileID: 4300001216777999001, guid: fe59190eb34e382409bf411c0874b37e, type: 3}
+  - {fileID: 4300001216777996002, guid: fe59190eb34e382409bf411c0874b37e, type: 3}
+  - {fileID: 4300001216777997003, guid: fe59190eb34e382409bf411c0874b37e, type: 3}
+  - {fileID: 4300001216778002004, guid: fe59190eb34e382409bf411c0874b37e, type: 3}
+  - {fileID: 4300001216778003005, guid: fe59190eb34e382409bf411c0874b37e, type: 3}
+  - {fileID: 4300001216778000006, guid: fe59190eb34e382409bf411c0874b37e, type: 3}
+  - {fileID: 4300001216778001007, guid: fe59190eb34e382409bf411c0874b37e, type: 3}
   _idleToTalkFrames:
-  - {fileID: 4100001085682763000, guid: 6e6f05d228a3ae94a8b7138c3f43b40f, type: 3}
-  - {fileID: 4100001643200592001, guid: 6e6f05d228a3ae94a8b7138c3f43b40f, type: 3}
-  - {fileID: 4100002046485119002, guid: 6e6f05d228a3ae94a8b7138c3f43b40f, type: 3}
-  - {fileID: 4100000480401178003, guid: 6e6f05d228a3ae94a8b7138c3f43b40f, type: 3}
+  - {fileID: 4300001690694585000, guid: 40c4b23d820284a44a26bb2b329f05bb, type: 3}
+  - {fileID: 4300001690694586001, guid: 40c4b23d820284a44a26bb2b329f05bb, type: 3}
+  - {fileID: 4300001690694587002, guid: 40c4b23d820284a44a26bb2b329f05bb, type: 3}
+  - {fileID: 4300001690694588003, guid: 40c4b23d820284a44a26bb2b329f05bb, type: 3}
   _talkFrames:
-  - {fileID: 4100001269475652000, guid: 34e6ceb18c766644ea468eb36a3d0246, type: 3}
-  - {fileID: 4100000296608289001, guid: 34e6ceb18c766644ea468eb36a3d0246, type: 3}
-  - {fileID: 4100001862692230002, guid: 34e6ceb18c766644ea468eb36a3d0246, type: 3}
-  - {fileID: 4100000866191125003, guid: 34e6ceb18c766644ea468eb36a3d0246, type: 3}
-  - {fileID: 4100000699892816004, guid: 34e6ceb18c766644ea468eb36a3d0246, type: 3}
-  - {fileID: 4100002028990539005, guid: 34e6ceb18c766644ea468eb36a3d0246, type: 3}
-  - {fileID: 4100000462906598006, guid: 34e6ceb18c766644ea468eb36a3d0246, type: 3}
-  - {fileID: 4100001103177343007, guid: 34e6ceb18c766644ea468eb36a3d0246, type: 3}
-  - {fileID: 4100000913245292008, guid: 34e6ceb18c766644ea468eb36a3d0246, type: 3}
-  - {fileID: 4100000652838649009, guid: 34e6ceb18c766644ea468eb36a3d0246, type: 3}
-  - {fileID: 4100001378098479010, guid: 34e6ceb18c766644ea468eb36a3d0246, type: 3}
-  - {fileID: 4100001378098478011, guid: 34e6ceb18c766644ea468eb36a3d0246, type: 3}
+  - {fileID: 4300001581575054000, guid: d533ef9827bc68e4ebe1995e717881c5, type: 3}
+  - {fileID: 4300001581575053001, guid: d533ef9827bc68e4ebe1995e717881c5, type: 3}
+  - {fileID: 4300001581575056002, guid: d533ef9827bc68e4ebe1995e717881c5, type: 3}
+  - {fileID: 4300001581575055003, guid: d533ef9827bc68e4ebe1995e717881c5, type: 3}
+  - {fileID: 4300001581575058004, guid: d533ef9827bc68e4ebe1995e717881c5, type: 3}
+  - {fileID: 4300001581575057005, guid: d533ef9827bc68e4ebe1995e717881c5, type: 3}
+  - {fileID: 4300001581575060006, guid: d533ef9827bc68e4ebe1995e717881c5, type: 3}
+  - {fileID: 4300001581575059007, guid: d533ef9827bc68e4ebe1995e717881c5, type: 3}
   _talkToIdleFrames:
-  - {fileID: 4100000380650293000, guid: 49eee88991a6f1649822617a853a7d5f, type: 3}
-  - {fileID: 4100001185433648001, guid: 49eee88991a6f1649822617a853a7d5f, type: 3}
-  - {fileID: 4100000782149121002, guid: 49eee88991a6f1649822617a853a7d5f, type: 3}
-  - {fileID: 4100001946734234003, guid: 49eee88991a6f1649822617a853a7d5f, type: 3}
+  - {fileID: 4300000270165703000, guid: 72d25a29504380d479a6e93c04dd6c96, type: 3}
+  - {fileID: 4300000270165702001, guid: 72d25a29504380d479a6e93c04dd6c96, type: 3}
+  - {fileID: 4300000270165701002, guid: 72d25a29504380d479a6e93c04dd6c96, type: 3}
+  - {fileID: 4300000270165700003, guid: 72d25a29504380d479a6e93c04dd6c96, type: 3}
 --- !u!1 &614559847
 GameObject:
   m_ObjectHideFlags: 0
@@ -4736,7 +4762,7 @@ MonoBehaviour:
   _monsterName: "\uACE0\uBE14\uB9B0 \uC554\uC0B4\uC790"
   _maxHp: 140
   _attackPower: 18
-  _goldReward: 380
+  _goldReward: 400
   _moveSpeed: 2.9
   _patrolRadius: 2.4
   _aggroRange: 7.4
@@ -4764,6 +4790,7 @@ MonoBehaviour:
   - {fileID: 5293088307283036655, guid: 0bde33da364a06c4ab011aca33752f33, type: 3}
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 621079280}
   _idleFrames:
   - {fileID: 4723107735738678597, guid: c1cdd26cc09ad224884556bc4d8296ae, type: 3}
@@ -5066,7 +5093,7 @@ MonoBehaviour:
   _monsterName: "\uBBF8\uBBF9"
   _maxHp: 160
   _attackPower: 34
-  _goldReward: 380
+  _goldReward: 250
   _moveSpeed: 2.2
   _patrolRadius: 1.5
   _aggroRange: 6
@@ -5086,6 +5113,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 642658802}
   _idleFrames:
   - {fileID: -8398500527302845922, guid: ddabc777bebb15642a62c7be014d8f24, type: 3}
@@ -5398,6 +5426,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 650715346}
   _idleFrames:
   - {fileID: 8793639957104055765, guid: 06bcc4d7ce9d91b4d957a1f2bb07f55b, type: 3}
@@ -5965,9 +5994,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::GodOfPickaxe.MonsterController
   _monsterName: "\uC8FD\uC74C\uC758 \uC778\uB3C4\uC790 (Bringer Of Death)"
-  _maxHp: 520
+  _maxHp: 600
   _attackPower: 26
-  _goldReward: 1500
+  _goldReward: 0
   _moveSpeed: 2.25
   _patrolRadius: 3
   _aggroRange: 12.5
@@ -6012,6 +6041,7 @@ MonoBehaviour:
   - {fileID: 7215576535354308736, guid: 1914d95466e3d4341a618c35a56d5f82, type: 3}
   - {fileID: -216337917939532555, guid: 1914d95466e3d4341a618c35a56d5f82, type: 3}
   _invertFlipX: 1
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 717873395}
   _idleFrames:
   - {fileID: -750047184722822154, guid: 1914d95466e3d4341a618c35a56d5f82, type: 3}
@@ -6613,7 +6643,7 @@ MonoBehaviour:
   _monsterName: "\uBC15\uC950"
   _maxHp: 75
   _attackPower: 22
-  _goldReward: 180
+  _goldReward: 200
   _moveSpeed: 3.6
   _patrolRadius: 2.5
   _aggroRange: 8
@@ -6641,6 +6671,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 762693304}
   _idleFrames:
   - {fileID: 5352286359449648278, guid: ae2c84d4e78e8a243a715eebb536dcfc, type: 3}
@@ -7119,7 +7150,7 @@ MonoBehaviour:
   _monsterName: "\uACE0\uBE14\uB9B0 \uC554\uC0B4\uC790"
   _maxHp: 140
   _attackPower: 18
-  _goldReward: 380
+  _goldReward: 400
   _moveSpeed: 2.9
   _patrolRadius: 2.4
   _aggroRange: 7.4
@@ -7147,6 +7178,7 @@ MonoBehaviour:
   - {fileID: 5293088307283036655, guid: 0bde33da364a06c4ab011aca33752f33, type: 3}
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 827072369}
   _idleFrames:
   - {fileID: 4723107735738678597, guid: c1cdd26cc09ad224884556bc4d8296ae, type: 3}
@@ -7570,7 +7602,7 @@ MonoBehaviour:
   _monsterName: "\uC2A4\uCF08\uB808\uD1A4"
   _maxHp: 110
   _attackPower: 26
-  _goldReward: 240
+  _goldReward: 150
   _moveSpeed: 1.9
   _patrolRadius: 2
   _aggroRange: 6.8
@@ -7590,6 +7622,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 862760006}
   _idleFrames:
   - {fileID: 4723107735738678597, guid: 1018b0ba13578bf459bd254ae1a2be99, type: 3}
@@ -7893,7 +7926,7 @@ MonoBehaviour:
   _monsterName: "\uC2A4\uCF08\uB808\uD1A4"
   _maxHp: 110
   _attackPower: 26
-  _goldReward: 240
+  _goldReward: 0
   _moveSpeed: 1.9
   _patrolRadius: 2
   _aggroRange: 6.8
@@ -7913,6 +7946,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 951545842}
   _idleFrames:
   - {fileID: 4723107735738678597, guid: 1018b0ba13578bf459bd254ae1a2be99, type: 3}
@@ -8375,7 +8409,7 @@ MonoBehaviour:
   _monsterName: "\uBBF8\uBBF9"
   _maxHp: 160
   _attackPower: 34
-  _goldReward: 380
+  _goldReward: 250
   _moveSpeed: 2.2
   _patrolRadius: 1.5
   _aggroRange: 6
@@ -8395,6 +8429,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 1040545359}
   _idleFrames:
   - {fileID: -8398500527302845922, guid: ddabc777bebb15642a62c7be014d8f24, type: 3}
@@ -9145,7 +9180,7 @@ MonoBehaviour:
   _monsterName: "\uD50C\uB77C\uC789 \uC544\uC774"
   _maxHp: 120
   _attackPower: 18
-  _goldReward: 360
+  _goldReward: 300
   _moveSpeed: 3.3
   _patrolRadius: 2.6
   _aggroRange: 8.2
@@ -9173,6 +9208,7 @@ MonoBehaviour:
   - {fileID: 5293088307283036655, guid: dd255f029b1eb1347b77fb335d97ea38, type: 3}
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 1136187533}
   _idleFrames:
   - {fileID: -4795363162621231457, guid: 6d7cd4f7505dc674c891ca8946cfd98b, type: 3}
@@ -9367,7 +9403,7 @@ MonoBehaviour:
   _monsterName: "\uB2AA \uC2AC\uB77C\uC784"
   _maxHp: 60
   _attackPower: 18
-  _goldReward: 150
+  _goldReward: 100
   _moveSpeed: 1.5
   _patrolRadius: 1.8
   _aggroRange: 6.5
@@ -9387,6 +9423,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 1143013645}
   _idleFrames:
   - {fileID: 8793639957104055765, guid: df6e574b84354394e8f320364f10d595, type: 3}
@@ -10456,7 +10493,7 @@ MonoBehaviour:
   _monsterName: "\uACE0\uBE14\uB9B0 \uC554\uC0B4\uC790"
   _maxHp: 140
   _attackPower: 18
-  _goldReward: 380
+  _goldReward: 400
   _moveSpeed: 2.9
   _patrolRadius: 2.4
   _aggroRange: 7.4
@@ -10484,6 +10521,7 @@ MonoBehaviour:
   - {fileID: 5293088307283036655, guid: 0bde33da364a06c4ab011aca33752f33, type: 3}
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 1259246665}
   _idleFrames:
   - {fileID: 4723107735738678597, guid: c1cdd26cc09ad224884556bc4d8296ae, type: 3}
@@ -10796,37 +10834,30 @@ MonoBehaviour:
   _maxHp: 100
   _currentHp: 100
   _baseDefense: 10
-  _gold: 8933
-  _pickaxeGauge: 0.65
+  _gold: 0
+  _pickaxeGauge: 0
   _currentAttackPower: 15
   _currentWeaponName: "\uAE30\uBCF8 \uD751\uAE30\uC0AC \uAC80 (Lv.1)"
   _visualRoot: {fileID: 120567412}
   _rigBaseScale: 1
   _animator: {fileID: 120567411}
   _spriteRenderer: {fileID: 120567410}
-  _blacksmithDialoguePortrait: {fileID: 21300000, guid: 27b543d6c498a0f4a9e7438ded42ffdb, type: 3}
+  _blacksmithDialoguePortrait: {fileID: 21300000, guid: 13f3b70811857da479fbce6a63f48def, type: 3}
   _topFiveWeapons:
   - _weaponName: "\uBB34\uAE301"
     _weaponSprite: {fileID: 21300000, guid: a8478c72c869e5c41a965da88f2de93b, type: 3}
-    _attackPower: 38
-    _priceGold: 1200
+    _attackPower: 23
+    _priceGold: 1000
   - _weaponName: "\uBB34\uAE302"
-    _weaponSprite: {fileID: 21300000, guid: efef022d56467c648a4a3b0fac5311e9, type: 3}
-    _attackPower: 54
-    _priceGold: 1800
-  - _weaponName: "\uBB34\uAE303"
     _weaponSprite: {fileID: 21300000, guid: fac40a0c1c2567743abec794eb6bcd20, type: 3}
-    _attackPower: 72
-    _priceGold: 2400
-  - _weaponName: "\uBB34\uAE304"
-    _weaponSprite: {fileID: 21300000, guid: ba025bd397a5bab469ef724220a7ae19, type: 3}
-    _attackPower: 95
-    _priceGold: 3100
-  - _weaponName: "\uBB34\uAE305"
+    _attackPower: 30
+    _priceGold: 2000
+  - _weaponName: "\uBB34\uAE303"
     _weaponSprite: {fileID: 21300000, guid: b08b8fb90dd87984d8f4ea524f1876ec, type: 3}
-    _attackPower: 130
-    _priceGold: 4200
-  _merchantDialoguePortrait: {fileID: 21300000, guid: 89655e6a9feaf2447a93f18eba754183, type: 3}
+    _attackPower: 38
+    _priceGold: 3000
+  _merchantDialoguePortrait: {fileID: 21300000, guid: 449c1109f22a15a459044c894e77b807, type: 3}
+  _soldierDialoguePortrait: {fileID: 21300000, guid: eeda06b80afc8bc4b85ae516c05cafe2, type: 3}
   _merchantPotions:
   - _potionName: "\uD68C\uBCF5 \uBB3C\uC57D"
     _effectDescription: "HP +50 \uC989\uC2DC \uD68C\uBCF5"
@@ -10849,6 +10880,8 @@ MonoBehaviour:
     _effectValue: 20
     _durationSeconds: 15
     _priceGold: 300
+  _gameTitle: "\uD751\uAE30\uC0AC\uC758 \uC5EC\uC815"
+  _gameSubtitle: DARK KNIGHT CHRONICLE
   _cameraTransform: {fileID: 330585546}
   _cameraSmoothSpeed: 7
   _cameraMinX: -7
@@ -11220,7 +11253,7 @@ MonoBehaviour:
   _monsterName: "\uBC15\uC950"
   _maxHp: 75
   _attackPower: 22
-  _goldReward: 180
+  _goldReward: 200
   _moveSpeed: 3.6
   _patrolRadius: 2.5
   _aggroRange: 8
@@ -11248,6 +11281,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 1311931482}
   _idleFrames:
   - {fileID: 5352286359449648278, guid: ae2c84d4e78e8a243a715eebb536dcfc, type: 3}
@@ -11450,7 +11484,7 @@ MonoBehaviour:
   _monsterName: "\uB2AA \uC2AC\uB77C\uC784"
   _maxHp: 60
   _attackPower: 18
-  _goldReward: 150
+  _goldReward: 100
   _moveSpeed: 1.5
   _patrolRadius: 1.8
   _aggroRange: 6.5
@@ -11470,6 +11504,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 1333683882}
   _idleFrames:
   - {fileID: 8793639957104055765, guid: df6e574b84354394e8f320364f10d595, type: 3}
@@ -13062,7 +13097,7 @@ MonoBehaviour:
   _monsterName: "\uC2A4\uCF08\uB808\uD1A4"
   _maxHp: 110
   _attackPower: 26
-  _goldReward: 240
+  _goldReward: 150
   _moveSpeed: 1.9
   _patrolRadius: 2
   _aggroRange: 6.8
@@ -13082,6 +13117,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 1628516546}
   _idleFrames:
   - {fileID: 4723107735738678597, guid: 1018b0ba13578bf459bd254ae1a2be99, type: 3}
@@ -13403,6 +13439,217 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_SpriteSortPoint: 0
   m_BlendShapeWeights: []
+--- !u!1 &1674997291
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1674997292}
+  - component: {fileID: 1674997296}
+  - component: {fileID: 1674997295}
+  - component: {fileID: 1674997294}
+  - component: {fileID: 1674997293}
+  m_Layer: 0
+  m_Name: SoldierNPC
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1674997292
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1674997291}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 230809921}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &1674997293
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1674997291}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: acdead2cca9493744bb020bcbbe44f9c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GodOfPickaxe.SoldierNpcAnimator
+  _spriteRenderer: {fileID: 1674997296}
+  _idleFrames:
+  - {fileID: 4400001257933868000, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400001470949487001, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400001874234014002, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400000308150073003, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400001067664960004, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400000498418981005, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400000095134454006, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400001661218395007, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400001614164228008, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400001114719127009, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400001373311009010, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400001373311010011, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400001373311011012, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400001373311012013, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400001373311005014, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  - {fileID: 4400001373311006015, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  _idleToTalkFrames:
+  - {fileID: 4400000944048711000, guid: 38e2cc83e3e3b8e46801e6805980fca7, type: 3}
+  - {fileID: 4400001784834644001, guid: 38e2cc83e3e3b8e46801e6805980fca7, type: 3}
+  - {fileID: 4400000218750703002, guid: 38e2cc83e3e3b8e46801e6805980fca7, type: 3}
+  - {fileID: 4400001347333238003, guid: 38e2cc83e3e3b8e46801e6805980fca7, type: 3}
+  _talkFrames:
+  - {fileID: 4400000679239116000, guid: 9392283ac3d883542a04d2d2f003567c, type: 3}
+  - {fileID: 4400002049644239001, guid: 9392283ac3d883542a04d2d2f003567c, type: 3}
+  - {fileID: 4400001842038530002, guid: 9392283ac3d883542a04d2d2f003567c, type: 3}
+  - {fileID: 4400000886844825003, guid: 9392283ac3d883542a04d2d2f003567c, type: 3}
+  - {fileID: 4400001290129352004, guid: 9392283ac3d883542a04d2d2f003567c, type: 3}
+  - {fileID: 4400000275954589005, guid: 9392283ac3d883542a04d2d2f003567c, type: 3}
+  - {fileID: 4400000127329938006, guid: 9392283ac3d883542a04d2d2f003567c, type: 3}
+  - {fileID: 4400001438754003007, guid: 9392283ac3d883542a04d2d2f003567c, type: 3}
+  - {fileID: 4400001035469476008, guid: 9392283ac3d883542a04d2d2f003567c, type: 3}
+  - {fileID: 4400001693413879009, guid: 9392283ac3d883542a04d2d2f003567c, type: 3}
+  - {fileID: 4400000598544927010, guid: 9392283ac3d883542a04d2d2f003567c, type: 3}
+  - {fileID: 4400000598544926011, guid: 9392283ac3d883542a04d2d2f003567c, type: 3}
+  _talkToIdleFrames:
+  - {fileID: 4400000057119929000, guid: 4e349dea27abc884d9a8e8358fa0c0fc, type: 3}
+  - {fileID: 4400001508964012001, guid: 4e349dea27abc884d9a8e8358fa0c0fc, type: 3}
+  - {fileID: 4400001219919343002, guid: 4e349dea27abc884d9a8e8358fa0c0fc, type: 3}
+  - {fileID: 4400000346164598003, guid: 4e349dea27abc884d9a8e8358fa0c0fc, type: 3}
+--- !u!114 &1674997294
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1674997291}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e418092d51a8c9344b6f6f14fc55e30a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::GodOfPickaxe.InteractableZone
+  _zoneType: 3
+  _speakerName: "\uB2E4\uCE5C \uBCD1\uC0AC"
+  _dialogueText: "\uC950\uC640 \uC2AC\uB77C\uC784 \uB54C\uBB38\uC5D0 \uB2E4\uB9AC\uB97C \uC783\uC5C8\uC5B4...\n\uBCF5\uC218\uB97C \uC704\uD574\uC11C \uC950\uC640 \uC2AC\uB77C\uC784 5\uB9C8\uB9AC\uB97C \uC7A1\uC544\uC918."
+  _promptMessage: "[F] \uB2E4\uCE5C \uBCD1\uC0AC \uB300\uD654 / \uD018\uC2A4\uD2B8"
+  _dialoguePortrait: {fileID: 21300000, guid: eeda06b80afc8bc4b85ae516c05cafe2, type: 3}
+--- !u!61 &1674997295
+BoxCollider2D:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1674997291}
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Density: 1
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_ForceSendLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ForceReceiveLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_ContactCaptureLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_CallbackLayers:
+    serializedVersion: 2
+    m_Bits: 4294967295
+  m_IsTrigger: 1
+  m_UsedByEffector: 0
+  m_CompositeOperation: 0
+  m_CompositeOrder: 0
+  m_Offset: {x: 0, y: 1.15}
+  m_SpriteTilingProperty:
+    border: {x: 0, y: 0, z: 0, w: 0}
+    pivot: {x: 0.5555556, y: 0.011111111}
+    oldSize: {x: 0.8, y: 2}
+    newSize: {x: 0.8, y: 2}
+    adaptiveTilingThreshold: 0.5
+    drawMode: 0
+    adaptiveTiling: 0
+  m_AutoTiling: 0
+  m_Size: {x: 2.8, y: 2.5}
+  m_EdgeRadius: 0
+--- !u!212 &1674997296
+SpriteRenderer:
+  serializedVersion: 3
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1674997291}
+  m_Enabled: 1
+  m_CastShadows: 0
+  m_ReceiveShadows: 0
+  m_DynamicOccludee: 1
+  m_StaticShadowCaster: 0
+  m_MotionVectors: 1
+  m_LightProbeUsage: 1
+  m_ReflectionProbeUsage: 1
+  m_RayTracingMode: 0
+  m_RayTraceProcedural: 0
+  m_RayTracingAccelStructBuildFlagsOverride: 0
+  m_RayTracingAccelStructBuildFlags: 1
+  m_SmallMeshCulling: 1
+  m_ForceMeshLod: -1
+  m_MeshLodSelectionBias: 0
+  m_RenderingLayerMask: 1
+  m_RendererPriority: 0
+  m_Materials:
+  - {fileID: 2100000, guid: 9dfc825aed78fcd4ba02077103263b40, type: 2}
+  m_StaticBatchInfo:
+    firstSubMesh: 0
+    subMeshCount: 0
+  m_StaticBatchRoot: {fileID: 0}
+  m_ProbeAnchor: {fileID: 0}
+  m_LightProbeVolumeOverride: {fileID: 0}
+  m_ScaleInLightmap: 1
+  m_ReceiveGI: 1
+  m_PreserveUVs: 0
+  m_IgnoreNormalsForChartDetection: 0
+  m_ImportantGI: 0
+  m_StitchLightmapSeams: 1
+  m_SelectedEditorRenderState: 0
+  m_MinimumChartSize: 4
+  m_AutoUVMaxDistance: 0.5
+  m_AutoUVMaxAngle: 89
+  m_LightmapParameters: {fileID: 0}
+  m_GlobalIlluminationMeshLod: 0
+  m_SortingLayerID: 0
+  m_SortingLayer: 0
+  m_SortingOrder: 4
+  m_MaskInteraction: 0
+  m_Sprite: {fileID: 4400001257933868000, guid: 4bc6204fdd8abdd4cb3da64ff79c161c, type: 3}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_FlipX: 1
+  m_FlipY: 0
+  m_DrawMode: 0
+  m_Size: {x: 0.8, y: 2}
+  m_AdaptiveModeThreshold: 0.5
+  m_SpriteTileMode: 0
+  m_WasSpriteAssigned: 1
+  m_SpriteSortPoint: 0
+  m_BlendShapeWeights: []
 --- !u!1 &1677226061
 GameObject:
   m_ObjectHideFlags: 0
@@ -13544,7 +13791,7 @@ MonoBehaviour:
   _monsterName: "\uBC84\uC12F \uAD34\uBB3C"
   _maxHp: 216
   _attackPower: 21
-  _goldReward: 520
+  _goldReward: 350
   _moveSpeed: 1.55
   _patrolRadius: 2
   _aggroRange: 6.5
@@ -13572,6 +13819,7 @@ MonoBehaviour:
   - {fileID: 5293088307283036655, guid: 179f77b4a77508644bb0e4717e8add6a, type: 3}
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 1709236036}
   _idleFrames:
   - {fileID: 4723107735738678597, guid: f8b30c2afe165d645b54d500a9c30862, type: 3}
@@ -14036,6 +14284,7 @@ Transform:
   - {fileID: 904802107}
   - {fileID: 1304092724}
   - {fileID: 2069796097}
+  - {fileID: 230809921}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1769535429
@@ -14783,7 +15032,7 @@ MonoBehaviour:
   _monsterName: "\uC2A4\uCF08\uB808\uD1A4"
   _maxHp: 110
   _attackPower: 26
-  _goldReward: 240
+  _goldReward: 150
   _moveSpeed: 1.9
   _patrolRadius: 2
   _aggroRange: 6.8
@@ -14803,6 +15052,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 1895358340}
   _idleFrames:
   - {fileID: 4723107735738678597, guid: 1018b0ba13578bf459bd254ae1a2be99, type: 3}
@@ -15081,7 +15331,7 @@ MonoBehaviour:
   _monsterName: "\uD50C\uB77C\uC789 \uC544\uC774"
   _maxHp: 120
   _attackPower: 18
-  _goldReward: 360
+  _goldReward: 0
   _moveSpeed: 3.3
   _patrolRadius: 2.6
   _aggroRange: 8.2
@@ -15109,6 +15359,7 @@ MonoBehaviour:
   - {fileID: 5293088307283036655, guid: dd255f029b1eb1347b77fb335d97ea38, type: 3}
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 1929180347}
   _idleFrames:
   - {fileID: -4795363162621231457, guid: 6d7cd4f7505dc674c891ca8946cfd98b, type: 3}
@@ -15435,6 +15686,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 1967622983}
   _idleFrames:
   - {fileID: 8793639957104055765, guid: 06bcc4d7ce9d91b4d957a1f2bb07f55b, type: 3}
@@ -15854,7 +16106,7 @@ MonoBehaviour:
   _monsterName: "\uC2A4\uCF08\uB808\uD1A4"
   _maxHp: 110
   _attackPower: 26
-  _goldReward: 240
+  _goldReward: 150
   _moveSpeed: 1.9
   _patrolRadius: 2
   _aggroRange: 6.8
@@ -15874,6 +16126,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 2036136804}
   _idleFrames:
   - {fileID: 4723107735738678597, guid: 1018b0ba13578bf459bd254ae1a2be99, type: 3}
@@ -16247,7 +16500,7 @@ MonoBehaviour:
   _monsterName: "\uD50C\uB77C\uC789 \uC544\uC774"
   _maxHp: 120
   _attackPower: 18
-  _goldReward: 360
+  _goldReward: 300
   _moveSpeed: 3.3
   _patrolRadius: 2.6
   _aggroRange: 8.2
@@ -16275,6 +16528,7 @@ MonoBehaviour:
   - {fileID: 5293088307283036655, guid: dd255f029b1eb1347b77fb335d97ea38, type: 3}
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 2045651052}
   _idleFrames:
   - {fileID: -4795363162621231457, guid: 6d7cd4f7505dc674c891ca8946cfd98b, type: 3}
@@ -16887,7 +17141,7 @@ MonoBehaviour:
   _monsterName: "\uB2AA \uC2AC\uB77C\uC784"
   _maxHp: 60
   _attackPower: 18
-  _goldReward: 150
+  _goldReward: 100
   _moveSpeed: 1.5
   _patrolRadius: 1.6
   _aggroRange: 6.5
@@ -16907,6 +17161,7 @@ MonoBehaviour:
   _specialAttackFrames: []
   _spellEffectFrames: []
   _invertFlipX: 0
+  _bossArenaCenterX: 40.25
   _spriteRenderer: {fileID: 2134091573}
   _idleFrames:
   - {fileID: 8793639957104055765, guid: df6e574b84354394e8f320364f10d595, type: 3}

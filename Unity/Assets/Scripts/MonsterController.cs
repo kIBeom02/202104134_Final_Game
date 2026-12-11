@@ -62,6 +62,7 @@ namespace GodOfPickaxe
         [SerializeField] private Sprite[] _specialAttackFrames;
         [SerializeField] private Sprite[] _spellEffectFrames;
         [SerializeField] private bool _invertFlipX;
+        [SerializeField] private float _bossArenaCenterX = 40.25f;
 
         [Header("Animation Frames")]
         [SerializeField] private SpriteRenderer _spriteRenderer;
@@ -102,6 +103,8 @@ namespace GodOfPickaxe
         private int _bossConsecutiveHitsTaken;
         private int _bossPortalsRemaining;
         private float _bossPortalSpawnTimer;
+        private bool _bossPhase2Active;
+        private bool _isBossPhaseTransitioning;
         private GUIStyle _bossTitleStyle;
         private GUIStyle _bossPhaseStyle;
 
@@ -121,7 +124,8 @@ namespace GodOfPickaxe
         public int MaxHp => _maxHp;
         public bool IsDead => _state == MonsterState.Dead || _state == MonsterState.FallingDead;
         public bool IsBoss => _specialGimmick == SpecialGimmick.BringerOfDeathBoss;
-        public bool IsBossPhase2 => IsBoss && _currentHp <= _maxHp / 2;
+        public bool IsBossPhase2 => IsBoss && _bossPhase2Active;
+        public bool IsInvincible => IsBoss && (_isBossPhaseTransitioning || _state == MonsterState.BossTeleportOut || _state == MonsterState.BossTeleportIn);
         private bool IsFlyingUnit => _isAerialAmbush || _specialGimmick == SpecialGimmick.FlyingEyeSpinDash;
 
         private void ApplyFacingFlip()
@@ -282,6 +286,8 @@ namespace GodOfPickaxe
             _bossConsecutiveHitsTaken = 0;
             _bossPortalsRemaining = 0;
             _bossPortalSpawnTimer = 0f;
+            _bossPhase2Active = false;
+            _isBossPhaseTransitioning = false;
             _currentHp = _maxHp;
             _frameIndex = 0;
             _frameTimer = 0f;
@@ -579,6 +585,13 @@ namespace GodOfPickaxe
                     _spriteRenderer.color = _baseColor;
                 }
             }
+            else if (_isBossPhaseTransitioning)
+            {
+                bool invPulse = (Mathf.FloorToInt(Time.time * 18f) % 2 == 0);
+                _spriteRenderer.color = invPulse
+                    ? new Color(0.95f, 0.88f, 1f, 1f)
+                    : new Color(0.75f, 0.45f, 1f, 1f);
+            }
             else if (_isSuperArmorActive)
             {
                 _spriteRenderer.color = IsBossPhase2
@@ -821,6 +834,20 @@ namespace GodOfPickaxe
             EnterState(MonsterState.BossCast);
         }
 
+        private void BeginBossPhaseTransitionTeleport()
+        {
+            _isBossPhaseTransitioning = true;
+            _bossConsecutiveHitsTaken = 0;
+            _bossPortalsRemaining = 0;
+            _bossTeleportCooldownTimer = 4.5f;
+            _isSuperArmorActive = false;
+            if (_collider != null)
+            {
+                _collider.enabled = false;
+            }
+            EnterState(MonsterState.BossTeleportOut);
+        }
+
         private void BeginBossTeleportOut()
         {
             _bossConsecutiveHitsTaken = 0;
@@ -835,7 +862,18 @@ namespace GodOfPickaxe
 
         private void CompleteBossTeleportRelocation()
         {
-            if (_player != null)
+            if (_isBossPhaseTransitioning)
+            {
+                // 2페이즈 전환 시 보스 아레나 정중앙으로 순간이동!
+                float centerX = Mathf.Clamp(_bossArenaCenterX, -3.5f, 59.5f);
+                transform.position = new Vector3(centerX, transform.position.y, transform.position.z);
+                if (_player != null)
+                {
+                    _facingDir = (_player.transform.position.x >= centerX) ? 1 : -1;
+                    ApplyFacingFlip();
+                }
+            }
+            else if (_player != null)
             {
                 float playerX = _player.transform.position.x;
                 float playerFacing = (_player.transform.localScale.x >= 0f) ? 1f : -1f;
@@ -1239,6 +1277,25 @@ namespace GodOfPickaxe
                     {
                         _collider.enabled = true;
                     }
+
+                    if (_isBossPhaseTransitioning)
+                    {
+                        _isBossPhaseTransitioning = false;
+                        _bossPhase2Active = true;
+                        _isSuperArmorActive = false;
+                        _bossTeleportCooldownTimer = 4.5f;
+                        _specialCooldownTimer = 0f;
+                        _attackCooldownTimer = 0.45f;
+                        if (_player != null)
+                        {
+                            _facingDir = (_player.transform.position.x >= transform.position.x) ? 1 : -1;
+                            ApplyFacingFlip();
+                            _player.TriggerCameraShake(0.20f, 0.28f, false);
+                        }
+                        BeginBossCastSpell();
+                        return;
+                    }
+
                     _isSuperArmorActive = true;
                     // 순간이동 등장 직후 즉시 낫 내려베기 또는 사신 손 소환 연계!
                     if (_player != null && Mathf.Abs(_player.transform.position.x - transform.position.x) <= _attackRange + 0.5f)
@@ -1404,12 +1461,27 @@ namespace GodOfPickaxe
 
         public void TakeDamage(int damage, float hitstopDuration = 0.065f)
         {
-            if (IsDead || _state == MonsterState.HiddenInSky || _state == MonsterState.BossTeleportOut || _state == MonsterState.BossTeleportIn || damage <= 0)
+            if (IsDead || _state == MonsterState.HiddenInSky || IsInvincible || damage <= 0)
             {
                 return;
             }
 
             ClearHitstopVisualOffset();
+
+            if (IsBoss && !_bossPhase2Active && !_isBossPhaseTransitioning)
+            {
+                int phase2Threshold = _maxHp / 2;
+                if (_currentHp - damage <= phase2Threshold)
+                {
+                    _currentHp = phase2Threshold;
+                    float transitionHitstop = Mathf.Max(0.05f, Mathf.Min(hitstopDuration, 0.08f));
+                    _hitstopDuration = transitionHitstop;
+                    _hitstopTimer = transitionHitstop;
+                    _flashTimer = transitionHitstop + 0.08f;
+                    BeginBossPhaseTransitionTeleport();
+                    return;
+                }
+            }
 
             _currentHp = Mathf.Max(0, _currentHp - damage);
             bool killed = _currentHp <= 0;
@@ -1430,6 +1502,7 @@ namespace GodOfPickaxe
                 if (_player != null)
                 {
                     _player.AddGold(_goldReward);
+                    _player.NotifyMonsterKilled(this);
                 }
 
                 if (IsFlyingUnit && transform.position.y > _groundDeathY + 0.02f)
@@ -1486,7 +1559,7 @@ namespace GodOfPickaxe
 
             if (IsBoss)
             {
-                if (!IsDead && Mathf.Abs(_player.transform.position.x - transform.position.x) <= _aggroRange + 4.5f)
+                if (!IsDead && (Mathf.Abs(_player.transform.position.x - transform.position.x) <= _aggroRange + 4.5f || _isBossPhaseTransitioning || _bossPhase2Active))
                 {
                     DrawBossTopHealthBar();
                 }
@@ -1560,12 +1633,16 @@ namespace GodOfPickaxe
             GUI.color = new Color(0.08f, 0.06f, 0.13f, 0.92f);
             GUI.DrawTexture(new Rect(px, py, panelW, panelH), _whiteTex);
 
-            string title = IsBossPhase2
-                ? "【 " + _monsterName + " · 2페이즈 】"
-                : "【 " + _monsterName + " 】";
-            _bossTitleStyle.normal.textColor = IsBossPhase2
-                ? new Color(1f, 0.52f, 0.78f, 1f)
-                : new Color(0.92f, 0.85f, 1f, 1f);
+            string title = _isBossPhaseTransitioning
+                ? "【 " + _monsterName + " · 2페이즈 전환 (무적) 】"
+                : (IsBossPhase2
+                    ? "【 " + _monsterName + " · 2페이즈 】"
+                    : "【 " + _monsterName + " 】");
+            _bossTitleStyle.normal.textColor = _isBossPhaseTransitioning
+                ? new Color(0.92f, 0.94f, 1f, 1f)
+                : (IsBossPhase2
+                    ? new Color(1f, 0.52f, 0.78f, 1f)
+                    : new Color(0.92f, 0.85f, 1f, 1f));
             GUI.color = Color.white;
             GUI.Label(new Rect(px + 6f, py + 4f, panelW - 12f, 24f), title, _bossTitleStyle);
 
@@ -1578,9 +1655,11 @@ namespace GodOfPickaxe
             GUI.DrawTexture(new Rect(bx - 1f, by - 1f, barW + 2f, barH + 2f), _whiteTex);
 
             float ratio = Mathf.Clamp01((float)_currentHp / _maxHp);
-            GUI.color = _isSuperArmorActive
-                ? new Color(1f, 0.58f, 0.16f, 1f)
-                : (IsBossPhase2 ? new Color(0.82f, 0.20f, 0.68f, 1f) : new Color(0.88f, 0.16f, 0.24f, 1f));
+            GUI.color = _isBossPhaseTransitioning
+                ? new Color(0.86f, 0.90f, 1f, 1f)
+                : (_isSuperArmorActive
+                    ? new Color(1f, 0.58f, 0.16f, 1f)
+                    : (IsBossPhase2 ? new Color(0.82f, 0.20f, 0.68f, 1f) : new Color(0.88f, 0.16f, 0.24f, 1f)));
             GUI.DrawTexture(new Rect(bx, by, barW * ratio, barH), _whiteTex);
 
             GUI.color = prev;

@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 6e6f05d228a3ae94a8b7138c3f43b40f
+guid: 72d25a29504380d479a6e93c04dd6c96
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -48,7 +48,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 48
+  spritePixelsToUnits: 24
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -112,89 +112,89 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: herbalist_idle_to_talk_00
+      name: merchant_talk_to_idle_00
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 58
-        height: 96
+        width: 50
+        height: 60
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.50999999, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8e8cc5f43cb8449e97a653afe3367814
-      internalID: 4100001085682763000
+      spriteID: 47095238448b4fd3a8bbbd205de144c6
+      internalID: 4300000270165703000
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_to_talk_01
+      name: merchant_talk_to_idle_01
       rect:
         serializedVersion: 2
-        x: 58
+        x: 50
         y: 0
-        width: 58
-        height: 96
+        width: 50
+        height: 60
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.50999999, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 6e0e7244444a4a49835e7dc856cfc624
-      internalID: 4100001643200592001
+      spriteID: 5f3693d31eff40bb8c353a27bce242b2
+      internalID: 4300000270165702001
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_to_talk_02
+      name: merchant_talk_to_idle_02
       rect:
         serializedVersion: 2
-        x: 116
+        x: 100
         y: 0
-        width: 58
-        height: 96
+        width: 50
+        height: 60
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.50999999, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 8c94c86d7a394d50b43ce84b436e67f5
-      internalID: 4100002046485119002
+      spriteID: 97bcc345d215484fb6720c14c8e9db94
+      internalID: 4300000270165701002
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_to_talk_03
+      name: merchant_talk_to_idle_03
       rect:
         serializedVersion: 2
-        x: 174
+        x: 150
         y: 0
-        width: 58
-        height: 96
+        width: 50
+        height: 60
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.50999999, y: 0}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: a9edbb1ac79b494b8c8963d7c36f3f3f
-      internalID: 4100000480401178003
+      spriteID: 9ae0bb8c8c3740528e2715c5e4a9f22e
+      internalID: 4300000270165700003
       vertices: []
       indices: 
       edges: []
@@ -213,10 +213,10 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      herbalist_idle_to_talk_00: 4100001085682763000
-      herbalist_idle_to_talk_01: 4100001643200592001
-      herbalist_idle_to_talk_02: 4100002046485119002
-      herbalist_idle_to_talk_03: 4100000480401178003
+      merchant_talk_to_idle_00: 4300000270165703000
+      merchant_talk_to_idle_01: 4300000270165702001
+      merchant_talk_to_idle_02: 4300000270165701002
+      merchant_talk_to_idle_03: 4300000270165700003
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

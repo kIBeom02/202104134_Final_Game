@@ -6,7 +6,8 @@ namespace GodOfPickaxe
     {
         Shop,
         Blacksmith,
-        DungeonPortal
+        DungeonPortal,
+        QuestNpc
     }
 
     public class InteractableZone : MonoBehaviour

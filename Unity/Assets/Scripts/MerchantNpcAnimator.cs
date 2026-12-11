@@ -4,7 +4,7 @@ namespace GodOfPickaxe
 {
     [RequireComponent(typeof(SpriteRenderer))]
     [RequireComponent(typeof(BoxCollider2D))]
-    public class HerbalistNpcAnimator : MonoBehaviour
+    public class MerchantNpcAnimator : MonoBehaviour
     {
         public enum AnimState
         {
@@ -14,17 +14,9 @@ namespace GodOfPickaxe
             TalkToIdle
         }
 
-        private static readonly int[] IdleDurationsMs =
-        {
-            140, 140, 140, 140, 140, 140, 140, 140,
-            140, 140, 140, 140, 140, 140, 140, 140
-        };
+        private static readonly int[] IdleDurationsMs = { 140, 140, 140, 140, 140, 140, 140, 140 };
         private static readonly int[] IdleToTalkDurationsMs = { 100, 100, 110, 110 };
-        private static readonly int[] TalkDurationsMs =
-        {
-            125, 125, 125, 125, 125, 125,
-            125, 125, 125, 125, 125, 125
-        };
+        private static readonly int[] TalkDurationsMs = { 125, 125, 125, 125, 125, 125, 125, 125 };
         private static readonly int[] TalkToIdleDurationsMs = { 100, 100, 110, 110 };
 
         [SerializeField] private SpriteRenderer _spriteRenderer;
@@ -78,14 +70,12 @@ namespace GodOfPickaxe
 
         private void Update()
         {
-            // Idle 상태에서 플레이어가 범위에 들어오면 즉시 idle_to_talk 전환 시작
             if (_state == AnimState.Idle && _playerInRange)
             {
                 EnterState(AnimState.IdleToTalk);
                 return;
             }
 
-            // Talk 상태에서 플레이어가 범위를 벗어나면 즉시 talk_to_idle 전환 시작
             if (_state == AnimState.Talk && !_playerInRange)
             {
                 EnterState(AnimState.TalkToIdle);
@@ -144,7 +134,6 @@ namespace GodOfPickaxe
                     break;
 
                 case AnimState.IdleToTalk:
-                    // 전환 도중 플레이어가 다시 나갔다면 전환을 끝까지 재생한 뒤 TalkToIdle로 전환
                     if (_playerInRange)
                     {
                         EnterState(AnimState.Talk, true);
@@ -168,7 +157,6 @@ namespace GodOfPickaxe
                     break;
 
                 case AnimState.TalkToIdle:
-                    // 전환 도중 플레이어가 다시 들어왔다면 전환을 끝까지 재생한 뒤 IdleToTalk로 전환
                     if (_playerInRange)
                     {
                         EnterState(AnimState.IdleToTalk, true);

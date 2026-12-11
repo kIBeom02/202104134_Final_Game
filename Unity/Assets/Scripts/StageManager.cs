@@ -38,6 +38,7 @@ namespace GodOfPickaxe
     {
         private const string ProgressKey = "GodOfPickaxe.HighestClearedStage";
         private const float FadeDuration = 0.5f;
+        private const float LeftExitTriggerX = -7.30f;
 
         [SerializeField] private PlayerController _player;
         [SerializeField] private Transform _forestBackground;
@@ -80,6 +81,7 @@ namespace GodOfPickaxe
         private int _highestCleared = -1;
         private int _selectedStage;
         private bool _isMapOpen;
+        private bool _openedFromLeftExit;
         private int _justClearedStage = -1;
         private float _fadeTimer;
         private float _lockedMessageTimer;
@@ -256,15 +258,34 @@ namespace GodOfPickaxe
                 PlayerPrefs.SetInt(ProgressKey, _highestCleared);
                 PlayerPrefs.Save();
                 _justClearedStage = _currentStage;
+                if (_player != null)
+                {
+                    _player.SaveGame(false);
+                }
             }
         }
 
-        public void OpenMap()
+        public void SetHighestClearedStage(int highestCleared)
+        {
+            _highestCleared = Mathf.Clamp(highestCleared, -1, StageCount - 1);
+            PlayerPrefs.SetInt(ProgressKey, _highestCleared);
+            PlayerPrefs.Save();
+        }
+
+        public void OpenMap(bool fromLeftExit = false)
         {
             _isMapOpen = true;
+            _openedFromLeftExit = fromLeftExit;
             _lockedMessageTimer = 0f;
-            int next = _currentStage + 1;
-            _selectedStage = IsStageUnlocked(next) ? next : _currentStage;
+            if (fromLeftExit)
+            {
+                _selectedStage = Mathf.Max(0, _currentStage - 1);
+            }
+            else
+            {
+                int next = _currentStage + 1;
+                _selectedStage = IsStageUnlocked(next) ? next : _currentStage;
+            }
             if (_player != null)
             {
                 _player.SetInputLocked(true);
@@ -275,9 +296,11 @@ namespace GodOfPickaxe
         {
             _isMapOpen = false;
             _justClearedStage = -1;
+            float retreatX = _openedFromLeftExit ? _stageStartX : _mapCloseRetreatX;
+            _openedFromLeftExit = false;
             if (_player != null)
             {
-                _player.TeleportTo(new Vector2(_mapCloseRetreatX, _player.transform.position.y));
+                _player.TeleportTo(new Vector2(retreatX, _player.transform.position.y));
                 _player.SetInputLocked(false);
             }
         }
@@ -299,11 +322,14 @@ namespace GodOfPickaxe
             _currentStage = _selectedStage;
             ApplyStageVisuals(_currentStage);
             _isMapOpen = false;
+            _openedFromLeftExit = false;
             _justClearedStage = -1;
             _fadeTimer = FadeDuration;
             if (_player != null)
             {
-                _player.TeleportTo(new Vector2(_stageStartX, _player.transform.position.y));
+                // Stage 1(마을)로 돌아올 때는 오른쪽 맨 끝(출구 바로 안쪽)에서 시작, Stage 2~5는 왼쪽 시작점에서 시작
+                float spawnX = (_currentStage == 0) ? _mapCloseRetreatX : _stageStartX;
+                _player.TeleportTo(new Vector2(spawnX, _player.transform.position.y));
                 _player.SetInputLocked(false);
             }
             return true;
@@ -315,6 +341,7 @@ namespace GodOfPickaxe
         public void ReturnToTownOnDeath()
         {
             _isMapOpen = false;
+            _openedFromLeftExit = false;
             _justClearedStage = -1;
             _currentStage = 0;
             _selectedStage = 0;
@@ -484,6 +511,14 @@ namespace GodOfPickaxe
 
             if (!_isMapOpen)
             {
+                if (_currentStage >= 1 &&
+                    _player != null &&
+                    !_player.IsDead &&
+                    !_player.IsInputLocked &&
+                    _player.transform.position.x <= LeftExitTriggerX)
+                {
+                    OpenMap(true);
+                }
                 return;
             }
 
@@ -493,6 +528,7 @@ namespace GodOfPickaxe
                 return;
             }
 
+            bool altHeld = keyboard.leftAltKey.isPressed || keyboard.rightAltKey.isPressed;
             if (keyboard.leftArrowKey.wasPressedThisFrame)
             {
                 SelectStage(_selectedStage - 1);
@@ -501,7 +537,7 @@ namespace GodOfPickaxe
             {
                 SelectStage(_selectedStage + 1);
             }
-            else if (keyboard.fKey.wasPressedThisFrame || keyboard.enterKey.wasPressedThisFrame)
+            else if (keyboard.fKey.wasPressedThisFrame || (!altHeld && keyboard.enterKey.wasPressedThisFrame))
             {
                 TryEnterSelectedStage();
             }

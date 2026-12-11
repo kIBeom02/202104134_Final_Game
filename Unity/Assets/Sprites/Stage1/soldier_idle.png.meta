@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 19b19d1a394be824b8d53f9e4ae418b8
+guid: 4bc6204fdd8abdd4cb3da64ff79c161c
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -48,7 +48,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 48
+  spritePixelsToUnits: 45
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -112,353 +112,353 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: herbalist_idle_00
+      name: soldier_idle_00
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ca09f0dbc39f4b0daba334e024253da2
-      internalID: 4100001652960216000
+      spriteID: e0f9a33aa3ac464d935e4591b59657ee
+      internalID: 4400001257933868000
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_01
+      name: soldier_idle_01
       rect:
         serializedVersion: 2
-        x: 58
+        x: 36
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 221024ad276247368b56ba776bb24f82
-      internalID: 4100000086876275001
+      spriteID: 5007e18017254d5a92fca1f8abd0c286
+      internalID: 4400001470949487001
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_02
+      name: soldier_idle_02
       rect:
         serializedVersion: 2
-        x: 116
+        x: 72
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b67a08e190494c03917259688a8baa4a
-      internalID: 4100001479207666002
+      spriteID: b9753b5c6998412db57fb56ec2f3648d
+      internalID: 4400001874234014002
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_03
+      name: soldier_idle_03
       rect:
         serializedVersion: 2
-        x: 174
+        x: 108
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b24c5790a0da42e59adbd6c0292130d3
-      internalID: 4100001249675689003
+      spriteID: 146f23e545de42db8386990d05446188
+      internalID: 4400000308150073003
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_04
+      name: soldier_idle_04
       rect:
         serializedVersion: 2
-        x: 232
+        x: 144
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: ce224dbd6bad4b29a8f5093f5c4e4196
-      internalID: 4100000672638612004
+      spriteID: 5560249dd1314bf69fb6e819f9913bd2
+      internalID: 4400001067664960004
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_05
+      name: soldier_idle_05
       rect:
         serializedVersion: 2
-        x: 290
+        x: 180
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2dfe102a4b234f459f84d497a6a2940a
-      internalID: 4100002056244743005
+      spriteID: 6a733b5df0924792a55a98c74847ea37
+      internalID: 4400000498418981005
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_06
+      name: soldier_idle_06
       rect:
         serializedVersion: 2
-        x: 348
+        x: 216
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c635b8b661fb42ee80458e0a73c0fc14
-      internalID: 4100000490160802006
+      spriteID: afdb3bd9355549c683e1f622ae31f1b0
+      internalID: 4400000095134454006
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_07
+      name: soldier_idle_07
       rect:
         serializedVersion: 2
-        x: 406
+        x: 252
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: eb59f8bdf019455d813e4a8da24d7735
-      internalID: 4100001075923139007
+      spriteID: 6c155dbbfa3e4ec290c9c64f3e796952
+      internalID: 4400001661218395007
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_08
+      name: soldier_idle_08
       rect:
         serializedVersion: 2
-        x: 464
+        x: 288
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2695f3a348e241c9bc49898544247776
-      internalID: 4100001296729856008
+      spriteID: 23fd7e7a7c7a44c3b2e6466c91a2d76d
+      internalID: 4400001614164228008
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_09
+      name: soldier_idle_09
       rect:
         serializedVersion: 2
-        x: 522
+        x: 324
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0b2d5149a7f547e5a26ba4fc333c3443
-      internalID: 4100000269354085009
+      spriteID: 01cba55622b14acfb7def91ad7962b71
+      internalID: 4400001114719127009
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_10
+      name: soldier_idle_10
       rect:
         serializedVersion: 2
-        x: 580
+        x: 360
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: c437b9ee82044688ab59ea99b1dfef66
-      internalID: 4100001588493469010
+      spriteID: 1287468edbfc49758cad955a09b1fe1a
+      internalID: 4400001373311009010
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_11
+      name: soldier_idle_11
       rect:
         serializedVersion: 2
-        x: 638
+        x: 396
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 03d0a0b8970647eb82ff67c132b6b239
-      internalID: 4100001588493470011
+      spriteID: 30e7973341164543b3492ab4555fe153
+      internalID: 4400001373311010011
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_12
+      name: soldier_idle_12
       rect:
         serializedVersion: 2
-        x: 696
+        x: 432
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 4c31f9fa19944ec6b300f8784ee60097
-      internalID: 4100001588493467012
+      spriteID: ae89a9cefec447a09e9ea5dad763996b
+      internalID: 4400001373311011012
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_13
+      name: soldier_idle_13
       rect:
         serializedVersion: 2
-        x: 754
+        x: 468
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7b5fd5bb8de64b4681ca5809575098d8
-      internalID: 4100001588493468013
+      spriteID: c43bcc57793e4ecf91376947ddc0f98b
+      internalID: 4400001373311012013
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_14
+      name: soldier_idle_14
       rect:
         serializedVersion: 2
-        x: 812
+        x: 504
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 0eadf33d6c964f3eb286c2facda18fea
-      internalID: 4100001588493465014
+      spriteID: 9810e4d5c60642fa9ec6c4ad5d5bbd11
+      internalID: 4400001373311005014
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_idle_15
+      name: soldier_idle_15
       rect:
         serializedVersion: 2
-        x: 870
+        x: 540
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 22b4be086bf14ce38fe37e94ae9aa914
-      internalID: 4100001588493466015
+      spriteID: c8117e9036744249b972b52ab9a9748c
+      internalID: 4400001373311006015
       vertices: []
       indices: 
       edges: []
@@ -477,22 +477,22 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      herbalist_idle_00: 4100001652960216000
-      herbalist_idle_01: 4100000086876275001
-      herbalist_idle_02: 4100001479207666002
-      herbalist_idle_03: 4100001249675689003
-      herbalist_idle_04: 4100000672638612004
-      herbalist_idle_05: 4100002056244743005
-      herbalist_idle_06: 4100000490160802006
-      herbalist_idle_07: 4100001075923139007
-      herbalist_idle_08: 4100001296729856008
-      herbalist_idle_09: 4100000269354085009
-      herbalist_idle_10: 4100001588493469010
-      herbalist_idle_11: 4100001588493470011
-      herbalist_idle_12: 4100001588493467012
-      herbalist_idle_13: 4100001588493468013
-      herbalist_idle_14: 4100001588493465014
-      herbalist_idle_15: 4100001588493466015
+      soldier_idle_00: 4400001257933868000
+      soldier_idle_01: 4400001470949487001
+      soldier_idle_02: 4400001874234014002
+      soldier_idle_03: 4400000308150073003
+      soldier_idle_04: 4400001067664960004
+      soldier_idle_05: 4400000498418981005
+      soldier_idle_06: 4400000095134454006
+      soldier_idle_07: 4400001661218395007
+      soldier_idle_08: 4400001614164228008
+      soldier_idle_09: 4400001114719127009
+      soldier_idle_10: 4400001373311009010
+      soldier_idle_11: 4400001373311010011
+      soldier_idle_12: 4400001373311011012
+      soldier_idle_13: 4400001373311012013
+      soldier_idle_14: 4400001373311005014
+      soldier_idle_15: 4400001373311006015
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

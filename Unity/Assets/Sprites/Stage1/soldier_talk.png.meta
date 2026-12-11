@@ -1,5 +1,5 @@
 fileFormatVersion: 2
-guid: 34e6ceb18c766644ea468eb36a3d0246
+guid: 9392283ac3d883542a04d2d2f003567c
 TextureImporter:
   internalIDToNameTable: []
   externalObjects: {}
@@ -48,7 +48,7 @@ TextureImporter:
   spriteMeshType: 1
   alignment: 0
   spritePivot: {x: 0.5, y: 0.5}
-  spritePixelsToUnits: 48
+  spritePixelsToUnits: 45
   spriteBorder: {x: 0, y: 0, z: 0, w: 0}
   spriteGenerateFallbackPhysicsShape: 1
   alphaUsage: 1
@@ -112,265 +112,265 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: herbalist_talk_00
+      name: soldier_talk_00
       rect:
         serializedVersion: 2
         x: 0
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 7bf6975e83744951baac5f78e009d4af
-      internalID: 4100001269475652000
+      spriteID: 4c7c27d1579c4ef884d1e9ce0a346b39
+      internalID: 4400000679239116000
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_talk_01
+      name: soldier_talk_01
       rect:
         serializedVersion: 2
-        x: 58
+        x: 36
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5ade98cc1e5c428c85118b8c955bd185
-      internalID: 4100000296608289001
+      spriteID: a4a0bf968bf343e38af7b092a89508a9
+      internalID: 4400002049644239001
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_talk_02
+      name: soldier_talk_02
       rect:
         serializedVersion: 2
-        x: 116
+        x: 72
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: aa73967deff244d39ca4b05cef6d4c24
-      internalID: 4100001862692230002
+      spriteID: 16ab6cc645d948f6b506c424176e8ea5
+      internalID: 4400001842038530002
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_talk_03
+      name: soldier_talk_03
       rect:
         serializedVersion: 2
-        x: 174
+        x: 108
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 5734e7965c5a4c70829f77a7f8ed1a3e
-      internalID: 4100000866191125003
+      spriteID: 9b217b1c8bcb4a4c85e050cc0236740e
+      internalID: 4400000886844825003
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_talk_04
+      name: soldier_talk_04
       rect:
         serializedVersion: 2
-        x: 232
+        x: 144
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 3f8599a394ee43938970dc1506c1458e
-      internalID: 4100000699892816004
+      spriteID: 370f6d921db64945aa8913030ae99951
+      internalID: 4400001290129352004
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_talk_05
+      name: soldier_talk_05
       rect:
         serializedVersion: 2
-        x: 290
+        x: 180
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: dabd02e0f1a64739b7ccb49f2a15431b
-      internalID: 4100002028990539005
+      spriteID: dd07bff1d8ae45a1b044e91e01d43566
+      internalID: 4400000275954589005
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_talk_06
+      name: soldier_talk_06
       rect:
         serializedVersion: 2
-        x: 348
+        x: 216
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b99881bb9fa04b23963778eb06f1368c
-      internalID: 4100000462906598006
+      spriteID: 0df5572fbe714d3d90b6720f3cb4a444
+      internalID: 4400000127329938006
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_talk_07
+      name: soldier_talk_07
       rect:
         serializedVersion: 2
-        x: 406
+        x: 252
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: b87bc015a2644d89bff4b5b813849e84
-      internalID: 4100001103177343007
+      spriteID: b2e0e95a19bc4c31b44af0b11055e935
+      internalID: 4400001438754003007
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_talk_08
+      name: soldier_talk_08
       rect:
         serializedVersion: 2
-        x: 464
+        x: 288
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 979a50498ccf43f5a4fb26e083f0ec53
-      internalID: 4100000913245292008
+      spriteID: 04edacb861d84d3d95463a867db94ccc
+      internalID: 4400001035469476008
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_talk_09
+      name: soldier_talk_09
       rect:
         serializedVersion: 2
-        x: 522
+        x: 324
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 34ad5d8ab01a4226ac5365b39def31bc
-      internalID: 4100000652838649009
+      spriteID: f3847e1073fc494a903d7f838471bdcd
+      internalID: 4400001693413879009
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_talk_10
+      name: soldier_talk_10
       rect:
         serializedVersion: 2
-        x: 580
+        x: 360
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 9e8fc96071eb4415b6b9f65ef2294515
-      internalID: 4100001378098479010
+      spriteID: 5f6beb1a034a4e29857f334810e21303
+      internalID: 4400000598544927010
       vertices: []
       indices: 
       edges: []
       weights: []
     - serializedVersion: 2
-      name: herbalist_talk_11
+      name: soldier_talk_11
       rect:
         serializedVersion: 2
-        x: 638
+        x: 396
         y: 0
-        width: 58
-        height: 96
+        width: 36
+        height: 90
       alignment: 9
-      pivot: {x: 0.48275861, y: 0.010416667}
+      pivot: {x: 0.55555558, y: 0.011111111}
       border: {x: 0, y: 0, z: 0, w: 0}
       customData: 
       outline: []
       physicsShape: []
       tessellationDetail: 0
       bones: []
-      spriteID: 2e6eeaa864f5465a9d98ee72fdf2d292
-      internalID: 4100001378098478011
+      spriteID: cc9549039e9c465ba8201fbda0d3acdd
+      internalID: 4400000598544926011
       vertices: []
       indices: 
       edges: []
@@ -389,18 +389,18 @@ TextureImporter:
     spriteCustomMetadata:
       entries: []
     nameFileIdTable:
-      herbalist_talk_00: 4100001269475652000
-      herbalist_talk_01: 4100000296608289001
-      herbalist_talk_02: 4100001862692230002
-      herbalist_talk_03: 4100000866191125003
-      herbalist_talk_04: 4100000699892816004
-      herbalist_talk_05: 4100002028990539005
-      herbalist_talk_06: 4100000462906598006
-      herbalist_talk_07: 4100001103177343007
-      herbalist_talk_08: 4100000913245292008
-      herbalist_talk_09: 4100000652838649009
-      herbalist_talk_10: 4100001378098479010
-      herbalist_talk_11: 4100001378098478011
+      soldier_talk_00: 4400000679239116000
+      soldier_talk_01: 4400002049644239001
+      soldier_talk_02: 4400001842038530002
+      soldier_talk_03: 4400000886844825003
+      soldier_talk_04: 4400001290129352004
+      soldier_talk_05: 4400000275954589005
+      soldier_talk_06: 4400000127329938006
+      soldier_talk_07: 4400001438754003007
+      soldier_talk_08: 4400001035469476008
+      soldier_talk_09: 4400001693413879009
+      soldier_talk_10: 4400000598544927010
+      soldier_talk_11: 4400000598544926011
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 
