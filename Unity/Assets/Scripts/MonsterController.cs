@@ -1626,6 +1626,7 @@ namespace GodOfPickaxe
 
         private void DrawBossTopHealthBar()
         {
+            Font activeFont = _player != null ? _player.UiFont : null;
             if (_bossTitleStyle == null)
             {
                 _bossTitleStyle = new GUIStyle(GUI.skin.label)
@@ -1636,6 +1637,10 @@ namespace GodOfPickaxe
                     wordWrap = false
                 };
                 _bossTitleStyle.normal.textColor = new Color(0.96f, 0.90f, 1.0f, 1f);
+            }
+            if (activeFont != null && _bossTitleStyle.font != activeFont)
+            {
+                _bossTitleStyle.font = activeFont;
             }
 
             Matrix4x4 prevMatrix = GUI.matrix;

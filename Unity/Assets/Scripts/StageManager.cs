@@ -51,6 +51,7 @@ namespace GodOfPickaxe
         [SerializeField] private Transform _rightWall;
         [SerializeField] private Camera _camera;
         [SerializeField] private Sprite _pickaxeMarkerSprite;
+        [SerializeField] private Font _uiFont;
         [SerializeField] private float _stageStartX = -6.5f;
         [SerializeField] private float _mapCloseRetreatX = 12.6f;
         [SerializeField] private StageDefinition[] _stages =
@@ -593,6 +594,13 @@ namespace GodOfPickaxe
             {
                 return;
             }
+            Font prevSkinFont = GUI.skin.font;
+            Font activeFont = _uiFont != null ? _uiFont : (_player != null ? _player.UiFont : null);
+            if (activeFont != null)
+            {
+                GUI.skin.font = activeFont;
+            }
+
             EnsureStyles();
             GUI.depth = -100;
 
@@ -617,6 +625,7 @@ namespace GodOfPickaxe
             }
 
             GUI.matrix = prevMatrix;
+            GUI.skin.font = prevSkinFont;
         }
 
         private void DrawStageMap(float vw, float vh)

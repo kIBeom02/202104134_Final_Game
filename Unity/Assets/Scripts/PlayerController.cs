@@ -130,6 +130,7 @@ namespace GodOfPickaxe
         [Header("Title Screen")]
         [SerializeField] private string _gameTitle = "흑기사의 여정";
         [SerializeField] private string _gameSubtitle = "DARK KNIGHT CHRONICLE";
+        [SerializeField] private Font _uiFont;
 
         [Header("Camera Follow")]
         [SerializeField] private Transform _cameraTransform;
@@ -297,6 +298,7 @@ namespace GodOfPickaxe
         public bool IsTitleScreenOpen => _isTitleScreenOpen;
         public bool IsEndingScreenOpen => _isEndingScreenOpen;
         public bool IsEndingPending => _endingTriggerDelayTimer > 0f;
+        public Font UiFont => _uiFont;
         public ZoneType ActiveShopType => _activeShopType;
         public SoldierQuestState CurrentSoldierQuestState => _soldierQuestState;
         public int SoldierQuestKillCount => _soldierQuestKillCount;
@@ -1011,6 +1013,9 @@ namespace GodOfPickaxe
 
         private void ToggleFullscreenWindowMode()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            Screen.fullScreen = !Screen.fullScreen;
+#else
             if (Screen.fullScreenMode != FullScreenMode.Windowed)
             {
                 Screen.SetResolution(1280, 720, FullScreenMode.Windowed);
@@ -1021,6 +1026,7 @@ namespace GodOfPickaxe
                 int fullH = Display.main != null && Display.main.systemHeight > 0 ? Display.main.systemHeight : 1080;
                 Screen.SetResolution(fullW, fullH, FullScreenMode.FullScreenWindow);
             }
+#endif
         }
 
         private void Update()
@@ -2571,6 +2577,12 @@ namespace GodOfPickaxe
                 return;
             }
 
+            Font prevSkinFont = GUI.skin.font;
+            if (_uiFont != null)
+            {
+                GUI.skin.font = _uiFont;
+            }
+
             EnsureGuiStyles();
 
             Matrix4x4 prevMatrix = GUI.matrix;
@@ -2588,6 +2600,7 @@ namespace GodOfPickaxe
             {
                 DrawTitleScreen(vw, vh);
                 GUI.matrix = prevMatrix;
+                GUI.skin.font = prevSkinFont;
                 return;
             }
 
@@ -2595,6 +2608,7 @@ namespace GodOfPickaxe
             {
                 DrawEndingScreen(vw, vh);
                 GUI.matrix = prevMatrix;
+                GUI.skin.font = prevSkinFont;
                 return;
             }
 
@@ -2693,6 +2707,7 @@ namespace GodOfPickaxe
             GUI.Label(new Rect(350f, vh - 46f, vw - 364f, 36f), "이동: ←/→ | 점프: ↑ | 공격: A | 방어: S | 스킬: Q/W/E/R | 대화: F | 물약: 1/2/3 | 저장/메뉴: ESC", _promptStyle);
 
             GUI.matrix = prevMatrix;
+            GUI.skin.font = prevSkinFont;
         }
 
         private void DrawPotionQuickslotsHud(float vw)

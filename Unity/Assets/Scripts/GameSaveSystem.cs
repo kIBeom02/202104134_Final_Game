@@ -21,12 +21,17 @@ namespace GodOfPickaxe
     public static class GameSaveSystem
     {
         private const string SaveFileName = "savegame.json";
+        private const string WebSavePrefKey = "GodOfPickaxe.WebSaveJson";
 
         public static string SaveFilePath => Path.Combine(Application.persistentDataPath, SaveFileName);
 
         public static bool HasSaveFile()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            return PlayerPrefs.HasKey(WebSavePrefKey) && !string.IsNullOrWhiteSpace(PlayerPrefs.GetString(WebSavePrefKey, string.Empty));
+#else
             return File.Exists(SaveFilePath);
+#endif
         }
 
         public static bool Save(GameSaveData data)
@@ -39,15 +44,21 @@ namespace GodOfPickaxe
             try
             {
                 data.savedAt = DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
+                string json = JsonUtility.ToJson(data, true);
+#if UNITY_WEBGL && !UNITY_EDITOR
+                PlayerPrefs.SetString(WebSavePrefKey, json);
+                PlayerPrefs.Save();
+                return true;
+#else
                 string dir = Path.GetDirectoryName(SaveFilePath);
                 if (!string.IsNullOrEmpty(dir) && !Directory.Exists(dir))
                 {
                     Directory.CreateDirectory(dir);
                 }
 
-                string json = JsonUtility.ToJson(data, true);
                 File.WriteAllText(SaveFilePath, json);
                 return true;
+#endif
             }
             catch (Exception ex)
             {
@@ -59,14 +70,25 @@ namespace GodOfPickaxe
         public static bool TryLoad(out GameSaveData data)
         {
             data = null;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (!PlayerPrefs.HasKey(WebSavePrefKey))
+            {
+                return false;
+            }
+#else
             if (!File.Exists(SaveFilePath))
             {
                 return false;
             }
+#endif
 
             try
             {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                string json = PlayerPrefs.GetString(WebSavePrefKey, string.Empty);
+#else
                 string json = File.ReadAllText(SaveFilePath);
+#endif
                 if (string.IsNullOrWhiteSpace(json))
                 {
                     return false;
@@ -87,10 +109,18 @@ namespace GodOfPickaxe
         {
             try
             {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                if (PlayerPrefs.HasKey(WebSavePrefKey))
+                {
+                    PlayerPrefs.DeleteKey(WebSavePrefKey);
+                    PlayerPrefs.Save();
+                }
+#else
                 if (File.Exists(SaveFilePath))
                 {
                     File.Delete(SaveFilePath);
                 }
+#endif
             }
             catch (Exception ex)
             {

@@ -1800,6 +1800,7 @@ MonoBehaviour:
   _rightWall: {fileID: 747554234}
   _camera: {fileID: 330585545}
   _pickaxeMarkerSprite: {fileID: 21300000, guid: a969e5b65d3025849a157fff7dd03eab, type: 3}
+  _uiFont: {fileID: 12800000, guid: 4c77f98c322271f40b8c318ba4a3e11a, type: 3}
   _stageStartX: -6.5
   _mapCloseRetreatX: 12.6
   _stages:
@@ -10882,6 +10883,7 @@ MonoBehaviour:
     _priceGold: 300
   _gameTitle: "\uD751\uAE30\uC0AC\uC758 \uC5EC\uC815"
   _gameSubtitle: DARK KNIGHT CHRONICLE
+  _uiFont: {fileID: 12800000, guid: 4c77f98c322271f40b8c318ba4a3e11a, type: 3}
   _cameraTransform: {fileID: 330585546}
   _cameraSmoothSpeed: 7
   _cameraMinX: -7

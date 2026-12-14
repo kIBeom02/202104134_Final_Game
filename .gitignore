@@ -1,3 +1,7 @@
+# Local WebGL build output (published via docs/ for GitHub Pages)
+WebGLBuild/
+Unity/Data/
+
 # Graphify output
 graphify-out/
 
