@@ -44,7 +44,8 @@ namespace GodOfPickaxe
 
         private void Update()
         {
-            if (_frames == null || _frames.Length == 0)
+            if (_frames == null || _frames.Length == 0 ||
+                _player == null || _player.IsTitleScreenOpen || _player.IsEndingScreenOpen || _player.IsEndingPending)
             {
                 Destroy(gameObject);
                 return;
@@ -81,7 +82,7 @@ namespace GodOfPickaxe
                     if (dx <= _hitRadiusX && dy <= 2.4f)
                     {
                         _hasDealtDamage = true;
-                        _player.TakeDamage(_damage);
+                        _player.TakeDamage(_damage, transform.position.x);
                         if (!_player.LastHitWasParried)
                         {
                             int knockDir = (_player.transform.position.x >= transform.position.x) ? 1 : -1;

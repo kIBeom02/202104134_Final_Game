@@ -495,6 +495,7 @@ namespace GodOfPickaxe
             {
                 _player.SetCameraMaxX(camMaxX);
             }
+            GameAudioManager.Instance?.PlayBgmForStage(index);
         }
 
         private void Update()
@@ -515,6 +516,10 @@ namespace GodOfPickaxe
                     _player != null &&
                     !_player.IsDead &&
                     !_player.IsInputLocked &&
+                    !_player.IsPauseMenuOpen &&
+                    !_player.IsTitleScreenOpen &&
+                    !_player.IsEndingScreenOpen &&
+                    !_player.IsEndingPending &&
                     _player.transform.position.x <= LeftExitTriggerX)
                 {
                     OpenMap(true);

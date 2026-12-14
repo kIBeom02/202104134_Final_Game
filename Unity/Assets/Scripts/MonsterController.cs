@@ -906,12 +906,28 @@ namespace GodOfPickaxe
             // 사신의 손 바닥(y=1px -> -45.5px = -1.82u)이 지면(-1.75)에 닿도록 Y = +0.07f에 소환
             Vector3 spawnPos = new Vector3(targetX, 0.07f, 0f);
             GameObject portalObj = new GameObject("BossSpellPortal_VFX");
+            if (transform.parent != null)
+            {
+                portalObj.transform.SetParent(transform.parent, true);
+            }
             portalObj.transform.position = spawnPos;
             portalObj.transform.localScale = new Vector3(4.0f, 4.0f, 1f);
 
             BossSpellPortal portal = portalObj.AddComponent<BossSpellPortal>();
             int spellDamage = Mathf.RoundToInt(_attackPower * (IsBossPhase2 ? 1.05f : 0.95f));
             portal.Initialize(_spellEffectFrames, _player, spellDamage, IsBossPhase2 ? 0.075f : 0.085f, 1.35f);
+        }
+
+        private void ClearActiveBossPortals()
+        {
+            BossSpellPortal[] portals = FindObjectsByType<BossSpellPortal>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            for (int i = 0; i < portals.Length; i++)
+            {
+                if (portals[i] != null)
+                {
+                    Destroy(portals[i].gameObject);
+                }
+            }
         }
 
         private void UpdateFlyingEyeCombatAI(float dt, float absDx)
@@ -1047,10 +1063,12 @@ namespace GodOfPickaxe
                     {
                         _attackDealtDamage = true;
                         int spinDmg = Mathf.RoundToInt(_attackPower * 1.15f);
-                        _player.TakeDamage(spinDmg);
+                        _player.TakeDamage(spinDmg, pos.x);
                         if (_player.LastHitWasParried)
                         {
-                            TakeDamage(_player.CurrentAttackPower * 2, 0.14f);
+                            _isSuperArmorActive = false;
+                            _attackCooldownTimer = _attackCooldown;
+                            EnterState(MonsterState.Hurt);
                             return;
                         }
                     }
@@ -1084,10 +1102,12 @@ namespace GodOfPickaxe
                     if (dist <= _attackRange + 0.35f && dy <= 1.6f)
                     {
                         _attackDealtDamage = true;
-                        _player.TakeDamage(Mathf.RoundToInt(_attackPower * 1.15f));
+                        _player.TakeDamage(Mathf.RoundToInt(_attackPower * 1.15f), pos.x);
                         if (_player.LastHitWasParried)
                         {
-                            TakeDamage(_player.CurrentAttackPower * 2, 0.13f);
+                            _isSuperArmorActive = false;
+                            _attackCooldownTimer = _attackCooldown;
+                            EnterState(MonsterState.Hurt);
                             return;
                         }
                     }
@@ -1118,11 +1138,12 @@ namespace GodOfPickaxe
                         if (dist <= _attackRange + 0.45f && dy <= 1.85f)
                         {
                             int dmg = Mathf.RoundToInt(_attackPower * 1.20f);
-                            _player.TakeDamage(dmg);
+                            _player.TakeDamage(dmg, pos.x);
                             if (_player.LastHitWasParried)
                             {
                                 _isSuperArmorActive = false;
-                                TakeDamage(_player.CurrentAttackPower * 2, 0.14f);
+                                _attackCooldownTimer = _attackCooldown;
+                                EnterState(MonsterState.Hurt);
                                 return;
                             }
                             int knockDir = (_player.transform.position.x >= pos.x) ? 1 : -1;
@@ -1445,13 +1466,17 @@ namespace GodOfPickaxe
             float dy = Mathf.Abs(_player.transform.position.y - transform.position.y);
             if (dist <= _attackRange + 0.45f && dy <= 1.8f)
             {
-                _player.TakeDamage(_attackPower);
+                _player.TakeDamage(_attackPower, transform.position.x);
                 if (_player.LastHitWasParried)
                 {
                     _isSuperArmorActive = false;
-                    TakeDamage(_player.CurrentAttackPower * 2, 0.14f);
+                    _attackCooldownTimer = IsBossPhase2 ? (_attackCooldown * 0.75f) : _attackCooldown;
+                    if (!IsInvincible)
+                    {
+                        EnterState(MonsterState.Hurt);
+                    }
                 }
-                else if (IsBoss)
+                else if (IsBoss && !_player.IsParryCountering)
                 {
                     int knockDir = (_player.transform.position.x >= transform.position.x) ? 1 : -1;
                     _player.ApplyKnockback(knockDir, 8.8f, 2.8f);
@@ -1467,6 +1492,7 @@ namespace GodOfPickaxe
             }
 
             ClearHitstopVisualOffset();
+            GameAudioManager.Instance?.PlayHitSfx(false);
 
             if (IsBoss && !_bossPhase2Active && !_isBossPhaseTransitioning)
             {
@@ -1495,6 +1521,10 @@ namespace GodOfPickaxe
             {
                 _isSuperArmorActive = false;
                 _bossPortalsRemaining = 0;
+                if (IsBoss)
+                {
+                    ClearActiveBossPortals();
+                }
                 if (_collider != null)
                 {
                     _collider.enabled = false;
@@ -1539,7 +1569,7 @@ namespace GodOfPickaxe
 
         private void OnGUI()
         {
-            if (_player == null || _player.IsInputLocked)
+            if (_player == null || _player.IsInputLocked || _player.IsTitleScreenOpen || _player.IsEndingScreenOpen)
             {
                 return;
             }

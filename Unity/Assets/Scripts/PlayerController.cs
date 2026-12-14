@@ -84,6 +84,10 @@ namespace GodOfPickaxe
             public float ShakeAmplitude;
             public float ShakeDuration;
             public bool ShakeVerticalOnly;
+            public bool PlayAttackSfx;
+            public bool HeavyAttackSfx;
+            public bool SwingSfxPlayed;
+            public float SwingSfxLeadTime;
         }
 
         [Header("Movement Settings")]
@@ -289,6 +293,10 @@ namespace GodOfPickaxe
         public InteractableZone CurrentZone => _currentZone;
         public bool IsShowingDialogue => _isShowingDialogue;
         public bool IsShopOpen => _isShopOpen;
+        public bool IsPauseMenuOpen => _isPauseMenuOpen;
+        public bool IsTitleScreenOpen => _isTitleScreenOpen;
+        public bool IsEndingScreenOpen => _isEndingScreenOpen;
+        public bool IsEndingPending => _endingTriggerDelayTimer > 0f;
         public ZoneType ActiveShopType => _activeShopType;
         public SoldierQuestState CurrentSoldierQuestState => _soldierQuestState;
         public int SoldierQuestKillCount => _soldierQuestKillCount;
@@ -401,6 +409,7 @@ namespace GodOfPickaxe
 
             RefreshTitleSavePreview();
             _titleSelectedIndex = _hasTitleSavePreview ? 0 : 1;
+            GameAudioManager.Instance?.PlayTitleAndTownBgm();
         }
 
         private void RefreshTitleSavePreview()
@@ -588,6 +597,21 @@ namespace GodOfPickaxe
             _defenseBuffRemaining = 0f;
             _soldierQuestState = SoldierQuestState.NotAccepted;
             _soldierQuestKillCount = 0;
+            ClearPendingHits();
+            ClearHitstopState();
+            _isAttacking = false;
+            _isGuarding = false;
+            _parryWindowTimer = 0f;
+            _isParryCountering = false;
+            _parryCounterTimer = 0f;
+            _specialSkillTimer = 0f;
+            _hurtAnimTimer = 0f;
+            _deathElapsedTimer = 0f;
+            if (_spriteRenderer != null)
+            {
+                _spriteRenderer.enabled = true;
+                _spriteRenderer.color = _spriteBaseColor;
+            }
 
             InitOwnedWeapons();
             if (_ownedWeapons != null)
@@ -752,22 +776,36 @@ namespace GodOfPickaxe
             float hitstop,
             float shakeAmp,
             float shakeDur,
-            bool shakeVerticalOnly)
+            bool shakeVerticalOnly,
+            bool playAttackSfx = true,
+            bool heavyAttackSfx = false,
+            float swingSfxLeadTime = 0.08f)
         {
             for (int i = 0; i < _pendingHits.Length; i++)
             {
                 if (!_pendingHits[i].Active)
                 {
+                    float clampedDelay = Mathf.Max(0f, delaySeconds);
+                    bool fireSfxNow = playAttackSfx && clampedDelay <= swingSfxLeadTime;
+                    if (fireSfxNow)
+                    {
+                        GameAudioManager.Instance?.PlayAttackSfx(heavyAttackSfx);
+                    }
+
                     _pendingHits[i] = new PendingMeleeHit
                     {
                         Active = true,
-                        DelayRemaining = Mathf.Max(0f, delaySeconds),
+                        DelayRemaining = clampedDelay,
                         SwordReach = swordReach,
                         Damage = damage,
                         Hitstop = hitstop,
                         ShakeAmplitude = shakeAmp,
                         ShakeDuration = shakeDur,
-                        ShakeVerticalOnly = shakeVerticalOnly
+                        ShakeVerticalOnly = shakeVerticalOnly,
+                        PlayAttackSfx = playAttackSfx,
+                        HeavyAttackSfx = heavyAttackSfx,
+                        SwingSfxPlayed = fireSfxNow,
+                        SwingSfxLeadTime = swingSfxLeadTime
                     };
                     return;
                 }
@@ -789,6 +827,13 @@ namespace GodOfPickaxe
                 }
 
                 _pendingHits[i].DelayRemaining -= dt;
+                if (_pendingHits[i].PlayAttackSfx && !_pendingHits[i].SwingSfxPlayed &&
+                    _pendingHits[i].DelayRemaining <= _pendingHits[i].SwingSfxLeadTime)
+                {
+                    _pendingHits[i].SwingSfxPlayed = true;
+                    GameAudioManager.Instance?.PlayAttackSfx(_pendingHits[i].HeavyAttackSfx);
+                }
+
                 if (_pendingHits[i].DelayRemaining <= 0f)
                 {
                     PendingMeleeHit hit = _pendingHits[i];
@@ -1018,7 +1063,8 @@ namespace GodOfPickaxe
                 _horizontalInput = 0f;
                 _isDashing = false;
                 _endingFadeAlpha = Mathf.MoveTowards(_endingFadeAlpha, 1f, Time.unscaledDeltaTime * 1.4f);
-                if (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame)
+                if (_endingFadeAlpha >= 0.85f &&
+                    (keyboard.enterKey.wasPressedThisFrame || keyboard.spaceKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame))
                 {
                     OpenTitleScreen();
                 }
@@ -1038,6 +1084,7 @@ namespace GodOfPickaxe
                     _isQuestDialogueOpen = false;
                     SetPauseMenuOpen(false);
                     ClearPendingHits();
+                    GameAudioManager.Instance?.PlayTitleAndTownBgm();
                 }
             }
 
@@ -1081,26 +1128,6 @@ namespace GodOfPickaxe
                 if (keyboard.f5Key.wasPressedThisFrame)
                 {
                     SaveGame(true);
-                }
-            }
-
-            if (keyboard.tabKey.wasPressedThisFrame)
-            {
-                _isShopOpen = !_isShopOpen;
-                _isShowingDialogue = _isShopOpen;
-                if (_isShopOpen)
-                {
-                    ClearPendingHits();
-                    if (_currentZone != null && (_currentZone.Type == ZoneType.Blacksmith || _currentZone.Type == ZoneType.Shop))
-                    {
-                        _activeShopType = _currentZone.Type;
-                    }
-                    if (_activePortrait == null)
-                    {
-                        _activePortrait = _activeShopType == ZoneType.Shop
-                            ? _merchantDialoguePortrait
-                            : _blacksmithDialoguePortrait;
-                    }
                 }
             }
 
@@ -1456,6 +1483,7 @@ namespace GodOfPickaxe
             }
 
             _buffAnimTimer = 0.48f;
+            GameAudioManager.Instance?.PlayPotionSfx();
             RefreshHudStrings();
             RefreshBuffStringsIfNeeded();
             return true;
@@ -1538,10 +1566,11 @@ namespace GodOfPickaxe
             }
         }
 
-        public int TakeDamage(int rawDamage)
+        public int TakeDamage(int rawDamage, float attackerX = float.NaN)
         {
-            if (rawDamage <= 0 || IsDead)
+            if (rawDamage <= 0 || IsDead || _isTitleScreenOpen || _isEndingScreenOpen || _endingTriggerDelayTimer > 0f)
             {
+                _lastWasParried = false;
                 return 0;
             }
 
@@ -1553,12 +1582,20 @@ namespace GodOfPickaxe
 
             if (_isParryCountering)
             {
-                _lastWasParried = true;
+                _lastWasParried = false;
                 return 0;
             }
 
             if (_isGuarding && _parryWindowTimer > 0f)
             {
+                if (!float.IsNaN(attackerX))
+                {
+                    _facingDirection = attackerX >= transform.position.x ? 1 : -1;
+                    if (_visualRoot != null)
+                    {
+                        _visualRoot.localScale = new Vector3(_facingDirection * _rigBaseScale, _rigBaseScale, 1f);
+                    }
+                }
                 _lastWasParried = true;
                 TriggerParryCounter(true);
                 return 0;
@@ -1575,6 +1612,7 @@ namespace GodOfPickaxe
                     _deathElapsedTimer = 0f;
                     ClearPendingHits();
                 }
+                GameAudioManager.Instance?.PlayGuardSfx();
                 TriggerHitstop(0.045f);
                 TriggerCameraShake(0.06f, 0.09f, true);
                 return guardedDamage;
@@ -1591,6 +1629,7 @@ namespace GodOfPickaxe
             }
 
             // Sakurai #003, #103, #221: 被弾時のヒットストップ・画面振動・明暗フラッシュ
+            GameAudioManager.Instance?.PlayHitSfx(true);
             TriggerHitstop(_currentHp <= 0 ? 0.14f : 0.07f);
             TriggerCameraShake(_currentHp <= 0 ? 0.18f : 0.12f, _currentHp <= 0 ? 0.24f : 0.15f, false);
             _playerFlashTimer = 0.14f;
@@ -1600,7 +1639,7 @@ namespace GodOfPickaxe
 
         public void ApplyKnockback(int direction, float speed = 9.5f, float upwardBoost = 3.2f)
         {
-            if (IsDead || _isParryCountering || IsUsingSpecialSkill)
+            if (IsDead || _isParryCountering || IsUsingSpecialSkill || _isTitleScreenOpen || _isEndingScreenOpen || _endingTriggerDelayTimer > 0f)
             {
                 return;
             }
@@ -1646,7 +1685,9 @@ namespace GodOfPickaxe
                 TriggerCameraShake(0.11f, 0.14f, false);
             }
 
-            SchedulePendingHit(0.16f, 1.85f, _currentAttackPower * 2, 0.125f, 0.15f, 0.18f, false);
+            GameAudioManager.Instance?.PlayParryAttackSfx();
+            float counterReach = fromEnemyHit ? 2.85f : 2.05f;
+            SchedulePendingHit(0.16f, counterReach, _currentAttackPower * 2, 0.125f, 0.15f, 0.18f, false, false);
         }
 
         private void ShowToast(string message)
@@ -1977,32 +2018,32 @@ namespace GodOfPickaxe
             if (animHash == AnimHeavyAttack1Hash)
             {
                 int dmg = Mathf.RoundToInt(_currentAttackPower * 1.8f);
-                SchedulePendingHit(0.38f, 1.95f, dmg, 0.11f, 0.12f, 0.16f, false);
+                SchedulePendingHit(0.38f, 1.95f, dmg, 0.11f, 0.12f, 0.16f, false, true, true);
             }
             else if (animHash == AnimHeavyAttack2Hash)
             {
                 int dmg = Mathf.RoundToInt(_currentAttackPower * 1.6f);
-                SchedulePendingHit(0.15f, 1.80f, dmg, 0.095f, 0.105f, 0.14f, false);
+                SchedulePendingHit(0.15f, 1.80f, dmg, 0.095f, 0.105f, 0.14f, false, true, true);
             }
             else if (animHash == AnimHeavyAttack3Hash)
             {
                 int dmg = Mathf.RoundToInt(_currentAttackPower * 1.9f);
-                SchedulePendingHit(0.26f, 1.95f, dmg, 0.11f, 0.12f, 0.16f, false);
+                SchedulePendingHit(0.26f, 1.95f, dmg, 0.11f, 0.12f, 0.16f, false, true, true);
             }
             else if (animHash == AnimWeaponArtHash)
             {
                 int totalDmg = Mathf.RoundToInt(_currentAttackPower * 3.5f);
                 int hitDmg = Mathf.Max(1, Mathf.RoundToInt(_currentAttackPower * 0.7f));
                 int finisherDmg = Mathf.Max(1, totalDmg - hitDmg * 3);
-                SchedulePendingHit(0.17f, 2.05f, hitDmg, 0.075f, 0.09f, 0.12f, false);
-                SchedulePendingHit(0.56f, 2.05f, hitDmg, 0.080f, 0.10f, 0.13f, false);
-                SchedulePendingHit(0.83f, 2.05f, hitDmg, 0.085f, 0.11f, 0.14f, false);
-                SchedulePendingHit(1.50f, 2.15f, finisherDmg, 0.14f, 0.17f, 0.22f, false);
+                SchedulePendingHit(0.17f, 2.05f, hitDmg, 0.075f, 0.09f, 0.12f, false, true, false);
+                SchedulePendingHit(0.56f, 2.05f, hitDmg, 0.080f, 0.10f, 0.13f, false, true, false);
+                SchedulePendingHit(0.83f, 2.05f, hitDmg, 0.085f, 0.11f, 0.14f, false, true, false);
+                SchedulePendingHit(1.50f, 2.15f, finisherDmg, 0.14f, 0.17f, 0.22f, false, true, true);
             }
             else
             {
                 int dmg = Mathf.RoundToInt(_currentAttackPower * 1.8f);
-                SchedulePendingHit(Mathf.Min(0.25f, duration * 0.35f), 1.90f, dmg, 0.105f, 0.115f, 0.15f, false);
+                SchedulePendingHit(Mathf.Min(0.25f, duration * 0.35f), 1.90f, dmg, 0.105f, 0.115f, 0.15f, false, true, true);
             }
         }
 
@@ -2034,7 +2075,7 @@ namespace GodOfPickaxe
                 float shakeAmp = isComboFinisher ? 0.095f : 0.045f;
                 float shakeDur = isComboFinisher ? 0.13f : 0.08f;
 
-                SchedulePendingHit(hitDelay, swordReach, _currentAttackPower, hitstop, shakeAmp, shakeDur, !isComboFinisher);
+                SchedulePendingHit(hitDelay, swordReach, _currentAttackPower, hitstop, shakeAmp, shakeDur, !isComboFinisher, true, isComboFinisher);
             }
         }
 
@@ -3288,26 +3329,52 @@ namespace GodOfPickaxe
         {
             DrawRect(new Rect(0f, 0f, vw, vh - 56f), new Color(0.02f, 0.02f, 0.04f, 0.68f));
 
-            float panelW = 380f;
-            float panelH = 278f;
+            float panelW = 420f;
+            float panelH = 424f;
             float px = (vw - panelW) * 0.5f;
             float py = (vh - 56f - panelH) * 0.5f;
 
             DrawRect(new Rect(px - 3f, py - 3f, panelW + 6f, panelH + 6f), new Color(0.02f, 0.02f, 0.03f, 0.98f));
             DrawRect(new Rect(px, py, panelW, panelH), new Color(0.11f, 0.12f, 0.16f, 0.97f));
 
-            GUI.Label(new Rect(px + 16f, py + 16f, panelW - 32f, 30f), "게임 메뉴", _shopTitleStyle);
+            GUI.Label(new Rect(px + 16f, py + 14f, panelW - 32f, 30f), "게임 메뉴", _shopTitleStyle);
 
             string saveInfo = !string.IsNullOrEmpty(_lastSavedAtText)
                 ? "마지막 저장: " + _lastSavedAtText
                 : (GameSaveSystem.HasSaveFile() ? "저장 파일이 존재합니다." : "아직 저장되지 않았습니다.");
-            GUI.Label(new Rect(px + 16f, py + 50f, panelW - 32f, 26f), saveInfo, _promptStyle);
+            GUI.Label(new Rect(px + 16f, py + 46f, panelW - 32f, 24f), saveInfo, _promptStyle);
+
+            // Sound settings box (BGM & SFX independent sliders)
+            float audioBoxX = px + 24f;
+            float audioBoxY = py + 82f;
+            float audioBoxW = panelW - 48f;
+            float audioBoxH = 138f;
+            DrawRect(new Rect(audioBoxX - 1f, audioBoxY - 1f, audioBoxW + 2f, audioBoxH + 2f), new Color(0.32f, 0.34f, 0.42f, 0.7f));
+            DrawRect(new Rect(audioBoxX, audioBoxY, audioBoxW, audioBoxH), new Color(0.07f, 0.08f, 0.11f, 0.96f));
+
+            GUI.Label(new Rect(audioBoxX + 12f, audioBoxY + 8f, audioBoxW - 24f, 24f), "사운드 설정", _dialogueSpeakerStyle);
+
+            GameAudioManager audio = GameAudioManager.Instance;
+            float bgmVol = audio != null ? audio.BgmMasterVolume : 1f;
+            float sfxVol = audio != null ? audio.SfxMasterVolume : 1f;
+
+            float newBgmVol = DrawVolumeSliderRow(audioBoxX + 12f, audioBoxY + 42f, audioBoxW - 24f, "BGM", bgmVol, new Color(0.35f, 0.72f, 0.95f, 0.95f));
+            if (audio != null && Mathf.Abs(newBgmVol - bgmVol) > 0.001f)
+            {
+                audio.SetBgmMasterVolume(newBgmVol);
+            }
+
+            float newSfxVol = DrawVolumeSliderRow(audioBoxX + 12f, audioBoxY + 88f, audioBoxW - 24f, "효과음", sfxVol, new Color(0.95f, 0.72f, 0.24f, 0.95f));
+            if (audio != null && Mathf.Abs(newSfxVol - sfxVol) > 0.001f)
+            {
+                audio.SetSfxMasterVolume(newSfxVol);
+            }
 
             float btnW = panelW - 72f;
             float btnH = 46f;
             float btnX = px + 36f;
-            float startY = py + 92f;
-            float gap = 14f;
+            float startY = py + 238f;
+            float gap = 12f;
 
             if (GUI.Button(new Rect(btnX, startY, btnW, btnH), "계속하기 [ESC]", _shopButtonStyle))
             {
@@ -3323,6 +3390,45 @@ namespace GodOfPickaxe
             {
                 OpenTitleScreen();
             }
+        }
+
+        private float DrawVolumeSliderRow(float x, float y, float width, string label, float currentValue, Color fillColor)
+        {
+            float labelW = 62f;
+            float stepBtnW = 28f;
+            float pctW = 50f;
+            float sliderX = x + labelW + stepBtnW + 10f;
+            float sliderW = Mathf.Max(80f, width - labelW - stepBtnW * 2f - pctW - 24f);
+            float plusX = sliderX + sliderW + 6f;
+            float pctX = plusX + stepBtnW + 4f;
+
+            GUI.Label(new Rect(x, y, labelW, 28f), label, _hudLabelStyle);
+
+            float nextVal = currentValue;
+            if (GUI.Button(new Rect(x + labelW + 4f, y + 2f, stepBtnW, 24f), "-", _shopButtonStyle))
+            {
+                nextVal = Mathf.Clamp01(Mathf.Round((currentValue - 0.10f) * 10f) / 10f);
+            }
+
+            // Visual gauge bar behind slider for crisp readability
+            Rect barBg = new Rect(sliderX, y + 10f, sliderW, 8f);
+            DrawRect(barBg, new Color(0.20f, 0.22f, 0.28f, 1f));
+            DrawRect(new Rect(barBg.x, barBg.y, barBg.width * Mathf.Clamp01(nextVal), barBg.height), fillColor);
+
+            float dragged = GUI.HorizontalSlider(new Rect(sliderX, y + 7f, sliderW, 18f), nextVal, 0f, 1f);
+            if (Mathf.Abs(dragged - nextVal) > 0.001f)
+            {
+                nextVal = dragged;
+            }
+
+            if (GUI.Button(new Rect(plusX, y + 2f, stepBtnW, 24f), "+", _shopButtonStyle))
+            {
+                nextVal = Mathf.Clamp01(Mathf.Round((currentValue + 0.10f) * 10f) / 10f);
+            }
+
+            int pct = Mathf.RoundToInt(Mathf.Clamp01(nextVal) * 100f);
+            GUI.Label(new Rect(pctX, y, pctW, 28f), pct + "%", _promptStyle);
+            return nextVal;
         }
     }
 }
